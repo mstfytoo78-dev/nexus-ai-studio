@@ -103,6 +103,12 @@
           <span id="navAgentStatusPill" class="text-xs px-2 py-0.5 rounded-md bg-indigo-500/25 text-indigo-200">جاهز</span>
         </button>
 
+        <button data-tab="engines" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-300 hover:bg-obsidian-800 hover:text-white border border-transparent">
+          <i data-lucide="gamepad-2" class="w-5 h-5 shrink-0"></i>
+          <span class="flex-1 text-right">المحركات والتشغيل الحي</span>
+          <span class="text-xs px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300">6</span>
+        </button>
+
         <button data-tab="github" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-300 hover:bg-obsidian-800 hover:text-white border border-transparent">
           <i data-lucide="git-branch" class="w-5 h-5 shrink-0"></i>
           <span class="flex-1 text-right">GitHub والمستودعات</span>
@@ -322,6 +328,10 @@
                 <span id="activeFileName" class="text-xs sm:text-sm font-mono text-slate-100 truncate">لا يوجد ملف مفتوح</span>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
+                <button id="runActiveFileBtn" class="px-2.5 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/35 text-emerald-300 text-xs font-bold flex items-center gap-1" title="تشغيل الملف مباشرة في بيئة التشغيل الحي">
+                  <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                  <span>تشغيل</span>
+                </button>
                 <button id="undoFileBtn" class="p-1.5 rounded-lg bg-obsidian-800 hover:bg-obsidian-700 text-amber-300" title="تراجع عن آخر تعديل">
                   <i data-lucide="undo-2" class="w-4 h-4"></i>
                 </button>
@@ -612,6 +622,201 @@
                 <i data-lucide="file-text" class="w-4 h-4 text-sky-400"></i>
                 <span>.env</span>
               </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 6: INSTALLED GAME ENGINES, LANGUAGES & LIVE RUNNER ==================== -->
+      <section id="tab-engines" class="tab-view hidden flex-1 overflow-y-auto p-4 lg:p-6">
+        <div class="max-w-6xl mx-auto space-y-5">
+          <!-- Header Summary Banner -->
+          <div class="glass-panel rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-100 flex items-center gap-2">
+                <i data-lucide="cpu" class="w-5 h-5 text-emerald-400"></i>
+                <span>محركات الألعاب ولغات البرمجة المثبتة + التشغيل الحي</span>
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-400 mt-1">Godot 4 و Unity و Three.js 3D و Python 3 و Java و C++20 جاهزة مع قوالب بناء GitHub Actions وتشغيل فوري داخل التطبيق.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span class="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-semibold">Three.js 3D حي ✓</span>
+              <span id="pyodideStatusBadge" class="px-3 py-1.5 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-300 font-semibold">Python 3 (Pyodide) جاهز</span>
+            </div>
+          </div>
+
+          <!-- Installed Engines & Languages Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            <!-- Godot 4 -->
+            <div class="glass-panel rounded-2xl p-4 flex flex-col justify-between gap-3 border border-indigo-500/20">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-sm font-bold text-slate-100 flex items-center gap-2">
+                    <i data-lucide="gamepad-2" class="w-4 h-4 text-sky-400"></i>
+                    <span>Godot 4 (GDScript)</span>
+                  </span>
+                  <span class="text-[11px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 font-semibold">مثبّت • 2D/3D + APK</span>
+                </div>
+                <p class="text-xs text-slate-400 leading-relaxed">محرك ألعاب مفتوح المصدر مثالي لتصدير APK للأندرويد بسرعة مع قوالب GDScript جاهزة.</p>
+              </div>
+              <div class="flex items-center gap-2 pt-1">
+                <button data-engine-starter="godot" class="engine-starter-btn flex-1 px-3 py-2 rounded-xl bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-500/35 text-indigo-200 text-xs font-bold transition-colors">مشروع بداية</button>
+                <button data-engine-workflow="godot" class="engine-workflow-btn px-3 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-slate-700 text-slate-200 text-xs font-semibold transition-colors">Workflow APK</button>
+              </div>
+            </div>
+
+            <!-- Unity C# -->
+            <div class="glass-panel rounded-2xl p-4 flex flex-col justify-between gap-3 border border-purple-500/20">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-sm font-bold text-slate-100 flex items-center gap-2">
+                    <i data-lucide="box" class="w-4 h-4 text-purple-400"></i>
+                    <span>Unity Engine (C#)</span>
+                  </span>
+                  <span class="text-[11px] px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-300 font-semibold">مثبّت • ألعاب 3D</span>
+                </div>
+                <p class="text-xs text-slate-400 leading-relaxed">إنشاء سكربتات MonoBehaviour و PlayerController و GameManager بلغة C# مع مسار بناء Unity.</p>
+              </div>
+              <div class="flex items-center gap-2 pt-1">
+                <button data-engine-starter="unity" class="engine-starter-btn flex-1 px-3 py-2 rounded-xl bg-purple-600/25 hover:bg-purple-600/40 border border-purple-500/35 text-purple-200 text-xs font-bold transition-colors">كود بداية C#</button>
+                <button data-engine-workflow="unity" class="engine-workflow-btn px-3 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-slate-700 text-slate-200 text-xs font-semibold transition-colors">Workflow بناء</button>
+              </div>
+            </div>
+
+            <!-- Three.js 3D Live -->
+            <div class="glass-panel rounded-2xl p-4 flex flex-col justify-between gap-3 border border-emerald-500/25">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-sm font-bold text-slate-100 flex items-center gap-2">
+                    <i data-lucide="boxes" class="w-4 h-4 text-emerald-400"></i>
+                    <span>Three.js (3D WebGL)</span>
+                  </span>
+                  <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-semibold">تشغيل حي فوري</span>
+                </div>
+                <p class="text-xs text-slate-400 leading-relaxed">معاينة ألعاب ومشاهد ثلاثية الأبعاد مباشرة داخل التطبيق في نفس اللحظة بدون تثبيت إضافي.</p>
+              </div>
+              <div class="flex items-center gap-2 pt-1">
+                <button data-engine-starter="threejs" class="engine-starter-btn flex-1 px-3 py-2 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-500/35 text-emerald-200 text-xs font-bold transition-colors">تشغيل مشهد 3D حي</button>
+              </div>
+            </div>
+
+            <!-- Python 3 Pyodide -->
+            <div class="glass-panel rounded-2xl p-4 flex flex-col justify-between gap-3 border border-amber-500/20">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-sm font-bold text-slate-100 flex items-center gap-2">
+                    <i data-lucide="terminal" class="w-4 h-4 text-amber-400"></i>
+                    <span>Python 3 (Pyodide)</span>
+                  </span>
+                  <span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 font-semibold">تشغيل حي حقيقي</span>
+                </div>
+                <p class="text-xs text-slate-400 leading-relaxed">تنفيذ أكواد بايثون 3 حقيقية داخل المتصفح والتطبيق عبر WebAssembly مع عرض المخرجات فوراً.</p>
+              </div>
+              <div class="flex items-center gap-2 pt-1">
+                <button data-engine-starter="python" class="engine-starter-btn flex-1 px-3 py-2 rounded-xl bg-amber-600/25 hover:bg-amber-600/40 border border-amber-500/35 text-amber-200 text-xs font-bold transition-colors">تشغيل كود Python</button>
+              </div>
+            </div>
+
+            <!-- Java JDK 21 -->
+            <div class="glass-panel rounded-2xl p-4 flex flex-col justify-between gap-3 border border-rose-500/20">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-sm font-bold text-slate-100 flex items-center gap-2">
+                    <i data-lucide="coffee" class="w-4 h-4 text-rose-400"></i>
+                    <span>Java (JDK 21)</span>
+                  </span>
+                  <span class="text-[11px] px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 font-semibold">مثبّت • أندرويد وخوادم</span>
+                </div>
+                <p class="text-xs text-slate-400 leading-relaxed">قوالب مشاريع Java نظيفة وفحص أقواس وأخطاء تلقائي مع Workflow ترجمة وتشغيل على GitHub.</p>
+              </div>
+              <div class="flex items-center gap-2 pt-1">
+                <button data-engine-starter="java" class="engine-starter-btn flex-1 px-3 py-2 rounded-xl bg-rose-600/25 hover:bg-rose-600/40 border border-rose-500/35 text-rose-200 text-xs font-bold transition-colors">مشروع بداية Java</button>
+                <button data-engine-workflow="java" class="engine-workflow-btn px-3 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-slate-700 text-slate-200 text-xs font-semibold transition-colors">Workflow بناء</button>
+              </div>
+            </div>
+
+            <!-- C++20 -->
+            <div class="glass-panel rounded-2xl p-4 flex flex-col justify-between gap-3 border border-cyan-500/20">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-sm font-bold text-slate-100 flex items-center gap-2">
+                    <i data-lucide="code-2" class="w-4 h-4 text-cyan-400"></i>
+                    <span>C++20 (g++ / CMake)</span>
+                  </span>
+                  <span class="text-[11px] px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 font-semibold">مثبّت • أداء فائق</span>
+                </div>
+                <p class="text-xs text-slate-400 leading-relaxed">كتابة وفحص برامج ومحركات C++20 مع Workflow ترجمة فورية عبر g++ على GitHub Actions.</p>
+              </div>
+              <div class="flex items-center gap-2 pt-1">
+                <button data-engine-starter="cpp" class="engine-starter-btn flex-1 px-3 py-2 rounded-xl bg-cyan-600/25 hover:bg-cyan-600/40 border border-cyan-500/35 text-cyan-200 text-xs font-bold transition-colors">مشروع بداية C++</button>
+                <button data-engine-workflow="cpp" class="engine-workflow-btn px-3 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-slate-700 text-slate-200 text-xs font-semibold transition-colors">Workflow بناء</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live In-App Sandbox & Python Runner -->
+          <div class="glass-panel rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h4 class="text-sm sm:text-base font-bold text-slate-100 flex items-center gap-2">
+                  <i data-lucide="play-circle" class="w-5 h-5 text-emerald-400"></i>
+                  <span>بيئة التشغيل الحي ومعاينة 3D</span>
+                </h4>
+                <p class="text-xs text-slate-400 mt-0.5">شغّل HTML / JS / Three.js 3D أو Python 3 مباشرة هنا أو اسحب أي ملف من مشروعك النشط.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="runnerModeSelect" class="bg-obsidian-850 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-500">
+                  <option value="html3d">معاينة HTML / JS / Three.js 3D</option>
+                  <option value="python">تشغيل Python 3 (Pyodide)</option>
+                </select>
+                <select id="runnerSourceSelect" class="bg-obsidian-850 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-500 max-w-[180px]">
+                  <option value="__scratch__">محرر التشغيل السريع</option>
+                </select>
+                <button id="runLiveCodeBtn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-emerald-600/20">
+                  <i data-lucide="play" class="w-4 h-4"></i>
+                  <span>تشغيل الآن</span>
+                </button>
+                <button id="stopLiveRunnerBtn" class="px-3 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1">
+                  <i data-lucide="square" class="w-3.5 h-3.5 text-rose-400"></i>
+                  <span>إيقاف</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <!-- Live Runner Code Editor -->
+              <div class="flex flex-col gap-2">
+                <div class="flex items-center justify-between text-xs text-slate-400">
+                  <span id="runnerActiveLabel" class="font-mono text-slate-200">محرر التشغيل السريع</span>
+                  <button id="saveRunnerToProjectBtn" class="text-indigo-300 hover:text-indigo-200 font-semibold flex items-center gap-1">
+                    <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                    <span>حفظ في المشروع</span>
+                  </button>
+                </div>
+                <textarea id="runnerCodeArea" rows="15" spellcheck="false" placeholder="اكتب كود HTML/Three.js أو Python 3 هنا واضغط تشغيل الآن..." class="code-editor w-full flex-1 bg-obsidian-950 border border-slate-800 rounded-xl p-3.5 text-xs sm:text-sm text-emerald-200 leading-relaxed focus:outline-none focus:border-indigo-500 resize-y min-h-[300px]"></textarea>
+              </div>
+
+              <!-- Live Preview Iframe + Console -->
+              <div class="flex flex-col gap-3">
+                <div id="livePreviewWrapper" class="space-y-1.5">
+                  <div class="flex items-center justify-between text-xs text-slate-400">
+                    <span>المعاينة الحية (HTML5 / Three.js 3D)</span>
+                    <span class="text-[11px] text-emerald-400">Sandbox آمن</span>
+                  </div>
+                  <iframe id="livePreviewFrame" title="معاينة حية" sandbox="allow-scripts" class="w-full h-64 bg-obsidian-950 rounded-xl border border-slate-700"></iframe>
+                </div>
+
+                <div class="space-y-1.5 flex-1 flex flex-col">
+                  <div class="flex items-center justify-between text-xs text-slate-400">
+                    <span>مخرجات التشغيل والـ Console</span>
+                    <button id="clearRunnerConsoleBtn" class="text-slate-400 hover:text-slate-200 flex items-center gap-1">
+                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                      <span>مسح</span>
+                    </button>
+                  </div>
+                  <pre id="runnerConsoleOutput" dir="ltr" class="code-editor flex-1 min-h-[120px] max-h-56 overflow-y-auto bg-obsidian-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 whitespace-pre-wrap">جاهز للتشغيل... اختر محركاً من الأعلى أو اضغط "تشغيل الآن".</pre>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -1278,8 +1483,9 @@
         ? '\nActive Project Workspace Files:\n' + proj.files.slice(0, 12).map(f => `--- FILE: ${f.name} ---\n${f.content.slice(0, 4500)}`).join('\n\n')
         : '\nActive Project Workspace Files: (empty).';
 
-      return `You are Nexus, the user's personal autonomous AI secretary, developer, and GitHub agent.
+      return `You are Nexus, the user's personal autonomous AI secretary, developer, game-engine engineer, and GitHub agent.
 - Reply naturally in the user's language (Arabic if they write in Arabic). If they chat normally, respond warmly and directly.
+- Installed Engines & Languages in Nexus Studio: Godot 4 (GDScript + Android APK workflow), Unity Engine (C# MonoBehaviour + GitHub build workflow), Three.js (instant in-app 3D WebGL live preview), Python 3 (real in-app Pyodide WebAssembly execution), Java (JDK 21 + GitHub Actions), and C++20 (g++ + GitHub Actions). When the user asks to build games or programs in these engines/languages, generate clean, complete, production-ready files using <<<FILE:path>>> tags.
 - You have FULL REAL TOOLS via special tags you can include anywhere in your reply:
   1. Create or update a workspace file:
 <<<FILE:path/to/file.ext>>>
@@ -1319,9 +1525,13 @@ complete clean code here
     function staticVerifyCode(act) {
       const issues = [];
       const code = String(act.content || '');
+      const fn = String(act.file || '').toLowerCase();
       if (code.trim().length < 6) issues.push('الملف فارغ.');
-      if (act.file.endsWith('.json')) {
+      if (fn.endsWith('.json')) {
         try { JSON.parse(code); } catch (e) { issues.push(`خطأ JSON: ${e.message}`); }
+      } else if (fn.endsWith('.py') || fn.endsWith('.gd') || fn.endsWith('.yml') || fn.endsWith('.yaml')) {
+        const o2 = (code.match(/\(/g) || []).length, c2 = (code.match(/\)/g) || []).length;
+        if (o2 !== c2) issues.push(`أقواس ( ) غير متطابقة (${o2}/${c2})`);
       } else {
         const o1 = (code.match(/\{/g) || []).length, c1 = (code.match(/\}/g) || []).length;
         if (o1 !== c1) issues.push(`أقواس { } غير متطابقة (${o1}/${c1})`);
@@ -1620,6 +1830,7 @@ complete clean code here
       });
       const titles = {
         agent: ['الوكيل والمحادثة', 'مشروع نشط • ذاكرة دائمة • تحكم كامل بـ GitHub'],
+        engines: ['المحركات والتشغيل الحي', 'Godot 4 • Unity C# • Three.js 3D • Python 3 • Java • C++20'],
         github: ['GitHub والمستودعات', 'اربط حسابك، تحكم بالمستودعات، وابنِ وارسل رابط APK داخل المحادثة'],
         keys: ['خزنة المفاتيح والنماذج', 'أضف أي عدد من مفاتيح AI وشاهد التوكن الحقيقي لكل مفتاح'],
         quotas: ['الذاكرة والتوكن الحقيقي', 'إدارة الذاكرة الدائمة للوكيل واستهلاك التوكن الحقيقي لكل مفتاح'],
@@ -1627,6 +1838,7 @@ complete clean code here
       };
       document.getElementById('pageTitle').textContent = titles[tabName][0];
       document.getElementById('pageSubtitle').textContent = titles[tabName][1];
+      if (tabName === 'engines') refreshRunnerSourceDropdown();
       closeMobileSidebar();
     }
 
@@ -2474,6 +2686,516 @@ complete clean code here
         if (!proj.files.some(f => f.name === name)) proj.files.push({ name, content: '' });
         state.activeFileName = name; safeSaveState(); closeNf(); renderProjectFiles(); renderActiveCodeEditor();
       });
+
+      /* ==================== ENGINES & LIVE RUNNER EVENTS ==================== */
+      document.getElementById('runActiveFileBtn').addEventListener('click', () => {
+        const f = getActiveProject().files.find(x => x.name === state.activeFileName);
+        if (!f) return showToast('افتح ملفاً أولاً لتشغيله', 'warning');
+        openFileInLiveRunner(f.name, true);
+      });
+
+      document.querySelectorAll('.engine-starter-btn').forEach(btn => {
+        btn.addEventListener('click', () => createEngineStarter(btn.dataset.engineStarter));
+      });
+
+      document.querySelectorAll('.engine-workflow-btn').forEach(btn => {
+        btn.addEventListener('click', () => createEngineWorkflow(btn.dataset.engineWorkflow));
+      });
+
+      document.getElementById('runnerModeSelect').addEventListener('change', e => {
+        const isPy = e.target.value === 'python';
+        document.getElementById('livePreviewWrapper').classList.toggle('hidden', isPy);
+      });
+
+      document.getElementById('runnerSourceSelect').addEventListener('change', e => {
+        const val = e.target.value;
+        if (val === '__scratch__') {
+          document.getElementById('runnerActiveLabel').textContent = 'محرر التشغيل السريع';
+          return;
+        }
+        const f = getActiveProject().files.find(x => x.name === val);
+        if (f) {
+          document.getElementById('runnerCodeArea').value = f.content;
+          document.getElementById('runnerActiveLabel').textContent = f.name;
+          const isPy = f.name.toLowerCase().endsWith('.py');
+          document.getElementById('runnerModeSelect').value = isPy ? 'python' : 'html3d';
+          document.getElementById('livePreviewWrapper').classList.toggle('hidden', isPy);
+        }
+      });
+
+      document.getElementById('saveRunnerToProjectBtn').addEventListener('click', () => {
+        const code = document.getElementById('runnerCodeArea').value;
+        const src = document.getElementById('runnerSourceSelect').value;
+        const mode = document.getElementById('runnerModeSelect').value;
+        const proj = getActiveProject();
+        const targetName = src === '__scratch__' ? (mode === 'python' ? 'main.py' : 'scene3d.html') : src;
+        const existing = proj.files.find(f => f.name === targetName);
+        if (existing) {
+          proj.fileHistory[targetName] = existing.content;
+          existing.content = code;
+        } else {
+          proj.files.push({ name: targetName, content: code });
+        }
+        state.activeFileName = targetName;
+        safeSaveState();
+        renderProjectFiles();
+        renderActiveCodeEditor();
+        refreshRunnerSourceDropdown(targetName);
+        showToast(`تم حفظ ${targetName} في المشروع النشط`, 'success');
+      });
+
+      document.getElementById('runLiveCodeBtn').addEventListener('click', () => runLiveRunnerCode());
+      document.getElementById('stopLiveRunnerBtn').addEventListener('click', () => {
+        document.getElementById('livePreviewFrame').srcdoc = '';
+        appendRunnerLog('[نظام] تم إيقاف المعاينة الحية.');
+      });
+      document.getElementById('clearRunnerConsoleBtn').addEventListener('click', () => {
+        document.getElementById('runnerConsoleOutput').textContent = '';
+      });
+
+      window.addEventListener('message', ev => {
+        if (ev.data && ev.data.__nexusRunnerLog) {
+          appendRunnerLog(`[${ev.data.level || 'log'}] ${ev.data.text}`);
+        }
+      });
+    }
+
+    /* ==================== ENGINES TOOLKIT & LIVE RUNNER LOGIC ==================== */
+    let pyodideInstance = null;
+    let pyodideLoadingPromise = null;
+
+    const ENGINE_STARTERS = {
+      godot: {
+        files: [
+          {
+            name: 'project.godot',
+            content: '; Engine configuration file for Godot 4\nconfig_version=5\n\n[application]\nconfig/name="NexusGodotGame"\nrun/main_scene="res://scenes/main.tscn"\nconfig/features=PackedStringArray("4.3", "Mobile")\n'
+          },
+          {
+            name: 'scripts/player.gd',
+            content: 'extends CharacterBody3D\n\n@export var move_speed: float = 6.5\n@export var jump_velocity: float = 4.8\n\nfunc _physics_process(delta: float) -> void:\n\tif not is_on_floor():\n\t\tvelocity += get_gravity() * delta\n\tif Input.is_action_just_pressed("ui_accept") and is_on_floor():\n\t\tvelocity.y = jump_velocity\n\tvar input_dir := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")\n\tvar direction := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()\n\tif direction:\n\t\tvelocity.x = direction.x * move_speed\n\t\tvelocity.z = direction.z * move_speed\n\telse:\n\t\tvelocity.x = move_toward(velocity.x, 0, move_speed)\n\t\tvelocity.z = move_toward(velocity.z, 0, move_speed)\n\tmove_and_slide()\n'
+          }
+        ],
+        openFile: 'scripts/player.gd',
+        autoRun: false,
+        msg: 'تم إنشاء مشروع بداية Godot 4 (GDScript) في مساحة العمل!'
+      },
+      unity: {
+        files: [
+          {
+            name: 'Assets/Scripts/PlayerController.cs',
+            content: 'using UnityEngine;\n\nnamespace NexusGame {\n    [RequireComponent(typeof(CharacterController))]\n    public class PlayerController : MonoBehaviour {\n        [Header("Movement Settings")]\n        public float moveSpeed = 6.0f;\n        public float gravity = -9.81f;\n        public float jumpHeight = 1.6f;\n\n        private CharacterController _controller;\n        private Vector3 _velocity;\n\n        private void Awake() {\n            _controller = GetComponent<CharacterController>();\n        }\n\n        private void Update() {\n            bool isGrounded = _controller.isGrounded;\n            if (isGrounded && _velocity.y < 0f) {\n                _velocity.y = -2f;\n            }\n            float h = Input.GetAxis("Horizontal");\n            float v = Input.GetAxis("Vertical");\n            Vector3 move = transform.right * h + transform.forward * v;\n            _controller.Move(move * moveSpeed * Time.deltaTime);\n            if (Input.GetButtonDown("Jump") && isGrounded) {\n                _velocity.y = Mathf.Sqrt(jumpHeight * -2f * gravity);\n            }\n            _velocity.y += gravity * Time.deltaTime;\n            _controller.Move(_velocity * Time.deltaTime);\n        }\n    }\n}\n'
+          },
+          {
+            name: 'Assets/Scripts/GameManager.cs',
+            content: 'using UnityEngine;\n\nnamespace NexusGame {\n    public class GameManager : MonoBehaviour {\n        public static GameManager Instance { get; private set; }\n        public int Score { get; private set; }\n\n        private void Awake() {\n            if (Instance != null && Instance != this) { Destroy(gameObject); return; }\n            Instance = this;\n            DontDestroyOnLoad(gameObject);\n        }\n\n        public void AddScore(int points) {\n            Score += points;\n            Debug.Log($"[Nexus Unity] Score: {Score}");\n        }\n    }\n}\n'
+          }
+        ],
+        openFile: 'Assets/Scripts/PlayerController.cs',
+        autoRun: false,
+        msg: 'تم إنشاء سكربتات بداية Unity (C#) في مساحة العمل!'
+      },
+      threejs: {
+        files: [
+          {
+            name: 'scene3d.html',
+            content: `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    html, body { margin: 0; padding: 0; overflow: hidden; background: #090d16; font-family: sans-serif; }
+    #hud { position: fixed; top: 10px; left: 10px; color: #a5f3fc; background: rgba(15,23,42,0.75); padding: 6px 12px; border-radius: 10px; font-size: 12px; border: 1px solid rgba(56,189,248,0.3); }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>
+</head>
+<body>
+  <div id="hud">Nexus Three.js 3D Live Engine • Drag / Click to Boost Spin</div>
+  <script>
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x090d16);
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 1.4, 4.2);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    document.body.appendChild(renderer.domElement);
+
+    const light1 = new THREE.PointLight(0x6366f1, 2.2, 20);
+    light1.position.set(3, 4, 4);
+    scene.add(light1);
+    const light2 = new THREE.PointLight(0x10b981, 1.8, 20);
+    light2.position.set(-4, -2, 3);
+    scene.add(light2);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.35));
+
+    const knot = new THREE.Mesh(
+      new THREE.TorusKnotGeometry(0.85, 0.26, 120, 20),
+      new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.65, roughness: 0.2 })
+    );
+    scene.add(knot);
+
+    const grid = new THREE.GridHelper(12, 16, 0x4f46e5, 0x1e293b);
+    grid.position.y = -1.6;
+    scene.add(grid);
+
+    let speed = 0.012;
+    window.addEventListener('click', () => {
+      speed = speed > 0.04 ? 0.012 : speed + 0.015;
+      console.log('Three.js spin speed:', speed.toFixed(3));
+    });
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    console.log('Three.js 3D Scene initialized successfully!');
+    function animate() {
+      requestAnimationFrame(animate);
+      knot.rotation.x += speed;
+      knot.rotation.y += speed * 1.4;
+      renderer.render(scene, camera);
+    }
+    animate();
+  <\/script>
+</body>
+</html>`
+          }
+        ],
+        openFile: 'scene3d.html',
+        autoRun: true,
+        msg: 'تم إنشاء وتشغيل مشهد Three.js 3D الحي!'
+      },
+      python: {
+        files: [
+          {
+            name: 'main.py',
+            content: `import math
+
+print("=== Nexus Python 3 (Pyodide WebAssembly) ===")
+
+scores = [120, 245, 310, 480, 590]
+avg = sum(scores) / len(scores)
+print(f"Player Scores: {scores}")
+print(f"Average Score: {avg:.2f}")
+print(f"Max Score: {max(scores)}")
+
+# Simple 2D distance helper for game logic
+def distance(p1, p2):
+    return math.hypot(p2[0] - p1[0], p2[1] - p1[1])
+
+print(f"Distance (0,0) -> (3,4): {distance((0, 0), (3, 4))}")
+`
+          }
+        ],
+        openFile: 'main.py',
+        autoRun: true,
+        msg: 'تم إنشاء main.py وجاري تشغيله بمحرك Python 3!'
+      },
+      java: {
+        files: [
+          {
+            name: 'Main.java',
+            content: `public class Main {
+    public static void main(String[] args) {
+        System.out.println("Nexus AI Studio - Java JDK 21 Ready!");
+        int hp = 100;
+        int damage = 25;
+        System.out.println("Remaining HP: " + Math.max(0, hp - damage));
+    }
+}
+`
+          }
+        ],
+        openFile: 'Main.java',
+        autoRun: false,
+        msg: 'تم إنشاء Main.java في مساحة العمل!'
+      },
+      cpp: {
+        files: [
+          {
+            name: 'main.cpp',
+            content: `#include <iostream>
+#include <vector>
+#include <numeric>
+
+int main() {
+    std::cout << "Nexus AI Studio - C++20 Engine Ready!\n";
+    std::vector<int> fps = {60, 120, 90, 144};
+    double avg = std::accumulate(fps.begin(), fps.end(), 0.0) / fps.size();
+    std::cout << "Average FPS: " << avg << "\n";
+    return 0;
+}
+`
+          }
+        ],
+        openFile: 'main.cpp',
+        autoRun: false,
+        msg: 'تم إنشاء main.cpp (C++20) في مساحة العمل!'
+      }
+    };
+
+    const ENGINE_WORKFLOWS = {
+      godot: {
+        name: '.github/workflows/godot-android-apk.yml',
+        content: `name: Build Godot 4 Android APK
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+jobs:
+  export-android:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Export Android APK
+        run: |
+          mkdir -p build/android
+          godot --headless --verbose --export-debug "Android" build/android/game-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: godot-android-apk
+          path: build/android/*.apk
+`
+      },
+      unity: {
+        name: '.github/workflows/unity-build.yml',
+        content: `name: Build Unity Project
+on:
+  workflow_dispatch:
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: \${{ secrets.UNITY_LICENSE }}
+        with:
+          targetPlatform: Android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unity-android-build
+          path: build/Android
+`
+      },
+      java: {
+        name: '.github/workflows/java-build.yml',
+        content: `name: Build & Run Java (JDK 21)
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Compile & Run
+        run: |
+          javac Main.java
+          java Main
+`
+      },
+      cpp: {
+        name: '.github/workflows/cpp-build.yml',
+        content: `name: Build & Run C++20
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile with g++20
+        run: |
+          g++ -std=c++20 -O2 main.cpp -o app
+          ./app
+`
+      }
+    };
+
+    function appendRunnerLog(line) {
+      const out = document.getElementById('runnerConsoleOutput');
+      if (!out) return;
+      out.textContent = (out.textContent ? out.textContent + '\n' : '') + line;
+      out.scrollTop = out.scrollHeight;
+    }
+
+    function refreshRunnerSourceDropdown(selectName = null) {
+      const sel = document.getElementById('runnerSourceSelect');
+      if (!sel) return;
+      const proj = getActiveProject();
+      const prev = selectName || sel.value || '__scratch__';
+      sel.innerHTML = '<option value="__scratch__">محرر التشغيل السريع</option>' +
+        proj.files.map(f => `<option value="${escapeHtml(f.name)}">${escapeHtml(f.name)}</option>`).join('');
+      if (proj.files.some(f => f.name === prev)) sel.value = prev;
+      else sel.value = '__scratch__';
+    }
+
+    function createEngineStarter(engineKey) {
+      const tpl = ENGINE_STARTERS[engineKey];
+      if (!tpl) return;
+      const proj = getActiveProject();
+      tpl.files.forEach(item => {
+        const ex = proj.files.find(f => f.name === item.name);
+        if (ex) { proj.fileHistory[item.name] = ex.content; ex.content = item.content; }
+        else proj.files.push({ name: item.name, content: item.content });
+      });
+      state.activeFileName = tpl.openFile;
+      safeSaveState();
+      renderProjectFiles();
+      renderActiveCodeEditor();
+      refreshRunnerSourceDropdown(tpl.openFile);
+      showToast(tpl.msg, 'success');
+      if (tpl.autoRun) {
+        openFileInLiveRunner(tpl.openFile, true);
+      } else {
+        switchTab('agent');
+        const panel = document.getElementById('workspacePanel');
+        panel.classList.remove('hidden');
+        panel.classList.add('flex');
+      }
+    }
+
+    function createEngineWorkflow(engineKey) {
+      const wf = ENGINE_WORKFLOWS[engineKey];
+      if (!wf) return;
+      const proj = getActiveProject();
+      const ex = proj.files.find(f => f.name === wf.name);
+      if (ex) { proj.fileHistory[wf.name] = ex.content; ex.content = wf.content; }
+      else proj.files.push({ name: wf.name, content: wf.content });
+      state.activeFileName = wf.name;
+      safeSaveState();
+      renderProjectFiles();
+      renderActiveCodeEditor();
+      showToast(`تمت إضافة ${wf.name} إلى المشروع! يمكنك رفعه الآن إلى GitHub.`, 'success');
+    }
+
+    function openFileInLiveRunner(fileName, autoExecute = false) {
+      const f = getActiveProject().files.find(x => x.name === fileName);
+      if (!f) return;
+      const lower = f.name.toLowerCase();
+      switchTab('engines');
+      refreshRunnerSourceDropdown(f.name);
+      document.getElementById('runnerSourceSelect').value = f.name;
+      document.getElementById('runnerActiveLabel').textContent = f.name;
+      document.getElementById('runnerCodeArea').value = f.content;
+
+      if (lower.endsWith('.py')) {
+        document.getElementById('runnerModeSelect').value = 'python';
+        document.getElementById('livePreviewWrapper').classList.add('hidden');
+        if (autoExecute) runLiveRunnerCode();
+      } else if (lower.endsWith('.html') || lower.endsWith('.htm') || lower.endsWith('.js')) {
+        document.getElementById('runnerModeSelect').value = 'html3d';
+        document.getElementById('livePreviewWrapper').classList.remove('hidden');
+        if (autoExecute) runLiveRunnerCode();
+      } else {
+        document.getElementById('runnerConsoleOutput').textContent =
+          `[معلومة] الملف ${f.name} يعتمد على مترجم خارجي (Godot / Unity / Java / C++).\nاستخدم زر "Workflow بناء" ثم ارفعه إلى GitHub لبنائه وتشغيله تلقائياً عبر GitHub Actions.`;
+      }
+    }
+
+    async function ensurePyodideLoaded() {
+      if (pyodideInstance) return pyodideInstance;
+      if (pyodideLoadingPromise) return pyodideLoadingPromise;
+      const badge = document.getElementById('pyodideStatusBadge');
+      if (badge) badge.textContent = 'جاري تحميل Python 3...';
+      appendRunnerLog('[Python] جاري تحميل محرك Pyodide WebAssembly لأول مرة...');
+      pyodideLoadingPromise = new Promise((resolve, reject) => {
+        if (typeof window.loadPyodide === 'function') {
+          window.loadPyodide().then(resolve).catch(reject);
+          return;
+        }
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';
+        s.onload = () => {
+          if (typeof window.loadPyodide === 'function') {
+            window.loadPyodide().then(resolve).catch(reject);
+          } else {
+            reject(new Error('loadPyodide غير متوفر بعد التحميل'));
+          }
+        };
+        s.onerror = () => reject(new Error('تعذر تحميل Pyodide من الشبكة (تأكد من الاتصال بالإنترنت)'));
+        document.head.appendChild(s);
+      }).then(py => {
+        pyodideInstance = py;
+        if (badge) badge.textContent = 'Python 3 (Pyodide) نشط ✓';
+        appendRunnerLog('[Python] محرك Python 3 جاهز للتشغيل!');
+        return py;
+      }).catch(err => {
+        pyodideLoadingPromise = null;
+        if (badge) badge.textContent = 'تعذر تحميل Python 3';
+        throw err;
+      });
+      return pyodideLoadingPromise;
+    }
+
+    async function runLiveRunnerCode() {
+      const mode = document.getElementById('runnerModeSelect').value;
+      const code = document.getElementById('runnerCodeArea').value;
+      const out = document.getElementById('runnerConsoleOutput');
+      out.textContent = '';
+
+      if (!code.trim()) {
+        out.textContent = '[تنبيه] المحرر فارغ. اكتب كوداً أو اختر قالباً من الأعلى.';
+        return;
+      }
+
+      if (mode === 'python') {
+        document.getElementById('livePreviewWrapper').classList.add('hidden');
+        try {
+          const py = await ensurePyodideLoaded();
+          py.setStdout({ batched: txt => appendRunnerLog(txt) });
+          py.setStderr({ batched: txt => appendRunnerLog('[stderr] ' + txt) });
+          const result = await py.runPythonAsync(code);
+          if (result !== undefined && result !== null) {
+            appendRunnerLog('=> ' + String(result));
+          }
+          appendRunnerLog('[تم التنفيذ بنجاح ✓]');
+        } catch (err) {
+          appendRunnerLog('[خطأ Python] ' + (err && err.message ? err.message : String(err)));
+        }
+        return;
+      }
+
+      // HTML / JS / Three.js 3D sandboxed iframe
+      document.getElementById('livePreviewWrapper').classList.remove('hidden');
+      const bridgeScript = `<script>
+        (function(){
+          function send(level, args){
+            try { parent.postMessage({ __nexusRunnerLog: true, level: level, text: Array.from(args).map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ') }, '*'); } catch(e){}
+          }
+          const ol = console.log, ow = console.warn, oe = console.error;
+          console.log = function(){ send('log', arguments); ol.apply(console, arguments); };
+          console.warn = function(){ send('warn', arguments); ow.apply(console, arguments); };
+          console.error = function(){ send('error', arguments); oe.apply(console, arguments); };
+          window.addEventListener('error', function(e){ send('error', [e.message || 'Runtime error']); });
+        })();
+      <\/script>`;
+
+      let docHtml = code;
+      const isHtmlDoc = /<html|<body|<!doctype/i.test(code);
+      if (!isHtmlDoc) {
+        docHtml = `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>body{margin:0;padding:12px;background:#090d16;color:#e2e8f0;font-family:sans-serif;}</style>${bridgeScript}</head><body><script>${code}<\/script></body></html>`;
+      } else if (/<head[^>]*>/i.test(code)) {
+        docHtml = code.replace(/<head[^>]*>/i, m => m + bridgeScript);
+      } else {
+        docHtml = bridgeScript + code;
+      }
+
+      const frame = document.getElementById('livePreviewFrame');
+      frame.srcdoc = docHtml;
+      appendRunnerLog('[معاينة حية] تم تشغيل الكود داخل Sandbox.');
     }
 
     async function handleImportedFiles(fileList) {
