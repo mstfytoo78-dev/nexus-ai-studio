@@ -267,6 +267,13 @@
             <div class="flex items-center gap-2 min-w-0">
               <span id="agentLiveDot" class="w-2.5 h-2.5 rounded-full bg-indigo-400 shrink-0"></span>
               <span id="activeProjectHeaderBadge" class="text-xs sm:text-sm font-bold text-slate-100 truncate">المشروع العام</span>
+              <select id="reasoningModeSelect" title="مستوى دقة وتفكير الوكيل" class="bg-obsidian-850 border border-indigo-500/40 rounded-xl px-2.5 py-1 text-xs font-bold text-indigo-200 focus:outline-none focus:border-indigo-400 cursor-pointer shrink-0">
+                <option value="fast">⚡ سريع</option>
+                <option value="think" selected>🧠 تفكير</option>
+                <option value="deep">🔍 تفكير أعمق</option>
+                <option value="extra">🔥 إكسترا</option>
+                <option value="ultra">💎 ألترا</option>
+              </select>
               <span id="activeProjectRepoBadge" class="hidden text-xs font-mono px-2 py-0.5 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30 truncate max-w-[200px]" dir="ltr"></span>
             </div>
 
@@ -928,18 +935,27 @@
 
   <script>
     /* ==================== PROVIDERS ==================== */
+    /* Ordered strictly from Newest/Strongest flagship -> Lightest/Fastest */
     const PROVIDERS = {
-      gemini: { name: 'Google Gemini', badge: 'bg-sky-500/15 text-sky-300 border-sky-500/35', models: ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-2.0-flash-lite', 'gemini-1.5-pro', 'gemini-1.5-flash'], defaultModel: 'gemini-2.5-flash' },
-      openai: { name: 'OpenAI', badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35', models: ['gpt-4.1', 'gpt-4.1-mini', 'gpt-4.1-nano', 'gpt-4o', 'gpt-4o-mini', 'o4-mini', 'o3-mini'], defaultModel: 'gpt-4o-mini' },
-      openrouter: { name: 'OpenRouter', badge: 'bg-purple-500/15 text-purple-300 border-purple-500/35', models: ['google/gemini-2.5-flash', 'google/gemini-2.5-pro-exp-03-25:free', 'anthropic/claude-sonnet-4', 'anthropic/claude-3.7-sonnet', 'deepseek/deepseek-r1:free', 'deepseek/deepseek-chat-v3-0324:free', 'qwen/qwen-2.5-coder-32b-instruct:free', 'meta-llama/llama-3.3-70b-instruct:free', 'mistralai/mistral-small-3.1-24b-instruct:free', 'openai/gpt-4o-mini'], defaultModel: 'google/gemini-2.5-flash' },
-      groq: { name: 'Groq', badge: 'bg-orange-500/15 text-orange-300 border-orange-500/35', models: ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant', 'meta-llama/llama-4-scout-17b-16e-instruct', 'qwen-qwq-32b', 'qwen-2.5-coder-32b', 'deepseek-r1-distill-llama-70b', 'gemma2-9b-it'], defaultModel: 'llama-3.3-70b-versatile' },
-      deepseek: { name: 'DeepSeek', badge: 'bg-blue-500/15 text-blue-300 border-blue-500/35', models: ['deepseek-chat', 'deepseek-reasoner'], defaultModel: 'deepseek-chat' },
-      anthropic: { name: 'Anthropic Claude', badge: 'bg-amber-500/15 text-amber-300 border-amber-500/35', models: ['claude-sonnet-4-20250514', 'claude-3-7-sonnet-20250219', 'claude-3-5-sonnet-20241022', 'claude-3-5-haiku-20241022'], defaultModel: 'claude-3-7-sonnet-20250219' },
-      mistral: { name: 'Mistral AI', badge: 'bg-rose-500/15 text-rose-300 border-rose-500/35', models: ['codestral-latest', 'mistral-large-latest', 'mistral-medium-latest', 'mistral-small-latest', 'ministral-8b-latest', 'pixtral-large-latest', 'open-mistral-nemo'], defaultModel: 'mistral-small-latest' },
-      github_models: { name: 'GitHub Models', badge: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/35', models: ['gpt-4o-mini', 'gpt-4o', 'Llama-3.3-70B-Instruct', 'DeepSeek-R1', 'Mistral-large-2411', 'Phi-4'], defaultModel: 'gpt-4o-mini' },
-      xai: { name: 'xAI Grok', badge: 'bg-slate-500/20 text-slate-200 border-slate-500/40', models: ['grok-3', 'grok-3-mini', 'grok-2-latest'], defaultModel: 'grok-3-mini' },
-      ollama: { name: 'Ollama', badge: 'bg-teal-500/15 text-teal-300 border-teal-500/35', models: ['llama3.3', 'qwen2.5-coder:32b', 'deepseek-r1:14b', 'gemma3:12b', 'mistral'], defaultModel: 'llama3.3' },
+      gemini: { name: 'Google Gemini', badge: 'bg-sky-500/15 text-sky-300 border-sky-500/35', models: ['gemini-2.5-pro', 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-2.0-flash-lite', 'gemini-1.5-pro', 'gemini-1.5-flash'], defaultModel: 'gemini-2.5-pro' },
+      openai: { name: 'OpenAI (ChatGPT)', badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35', models: ['o3', 'gpt-4.1', 'o4-mini', 'gpt-4o', 'gpt-4.1-mini', 'o3-mini', 'gpt-4o-mini', 'gpt-4.1-nano'], defaultModel: 'gpt-4.1' },
+      anthropic: { name: 'Anthropic Claude', badge: 'bg-amber-500/15 text-amber-300 border-amber-500/35', models: ['claude-opus-4-20250514', 'claude-sonnet-4-20250514', 'claude-3-7-sonnet-20250219', 'claude-3-5-sonnet-20241022', 'claude-3-5-haiku-20241022'], defaultModel: 'claude-sonnet-4-20250514' },
+      openrouter: { name: 'OpenRouter', badge: 'bg-purple-500/15 text-purple-300 border-purple-500/35', models: ['anthropic/claude-opus-4', 'anthropic/claude-sonnet-4', 'openai/o3', 'openai/gpt-4.1', 'google/gemini-2.5-pro', 'google/gemini-2.5-flash', 'deepseek/deepseek-r1:free', 'deepseek/deepseek-chat-v3-0324:free', 'qwen/qwen-2.5-coder-32b-instruct:free', 'meta-llama/llama-3.3-70b-instruct:free', 'mistralai/mistral-small-3.1-24b-instruct:free', 'openai/gpt-4o-mini'], defaultModel: 'google/gemini-2.5-pro' },
+      groq: { name: 'Groq', badge: 'bg-orange-500/15 text-orange-300 border-orange-500/35', models: ['meta-llama/llama-4-maverick-17b-128e-instruct', 'meta-llama/llama-4-scout-17b-16e-instruct', 'qwen-qwq-32b', 'deepseek-r1-distill-llama-70b', 'llama-3.3-70b-versatile', 'qwen-2.5-coder-32b', 'gemma2-9b-it', 'llama-3.1-8b-instant'], defaultModel: 'meta-llama/llama-4-maverick-17b-128e-instruct' },
+      deepseek: { name: 'DeepSeek', badge: 'bg-blue-500/15 text-blue-300 border-blue-500/35', models: ['deepseek-reasoner', 'deepseek-chat'], defaultModel: 'deepseek-reasoner' },
+      mistral: { name: 'Mistral AI', badge: 'bg-rose-500/15 text-rose-300 border-rose-500/35', models: ['mistral-large-latest', 'codestral-latest', 'pixtral-large-latest', 'mistral-medium-latest', 'mistral-small-latest', 'ministral-8b-latest', 'open-mistral-nemo'], defaultModel: 'mistral-large-latest' },
+      github_models: { name: 'GitHub Models', badge: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/35', models: ['o3-mini', 'gpt-4.1', 'gpt-4o', 'DeepSeek-R1', 'Llama-3.3-70B-Instruct', 'Mistral-large-2411', 'Phi-4', 'gpt-4o-mini'], defaultModel: 'gpt-4.1' },
+      xai: { name: 'xAI Grok', badge: 'bg-slate-500/20 text-slate-200 border-slate-500/40', models: ['grok-3', 'grok-3-mini', 'grok-2-latest'], defaultModel: 'grok-3' },
+      ollama: { name: 'Ollama', badge: 'bg-teal-500/15 text-teal-300 border-teal-500/35', models: ['deepseek-r1:70b', 'qwen2.5-coder:32b', 'llama3.3', 'deepseek-r1:14b', 'gemma3:12b', 'mistral'], defaultModel: 'deepseek-r1:70b' },
       custom: { name: 'Custom HTTPS', badge: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/35', models: ['custom-model'], defaultModel: 'custom-model' }
+    };
+
+    const REASONING_MODES = {
+      fast:  { label: '⚡ سريع',       rounds: 1, temperature: 0.65, maxTokens: 2600, promptRule: 'MODE: FAST. Give a direct, concise, accurate solution quickly.' },
+      think: { label: '🧠 تفكير',      rounds: 2, temperature: 0.45, maxTokens: 3800, promptRule: 'MODE: THINKING. Think step by step, verify logic and syntax carefully, and prevent bugs before responding.' },
+      deep:  { label: '🔍 تفكير أعمق', rounds: 3, temperature: 0.35, maxTokens: 5000, promptRule: 'MODE: DEEP THINKING. Perform a deep architectural review, check all edge cases, cross-check every file in the project, and self-correct any flaw.' },
+      extra: { label: '🔥 إكسترا',     rounds: 4, temperature: 0.25, maxTokens: 6400, promptRule: 'MODE: EXTRA PRECISION. Audit every line strictly for logic, security, performance, and syntax bugs. Double-check all variable names, imports, and edge cases.' },
+      ultra: { label: '💎 ألترا',      rounds: 5, temperature: 0.15, maxTokens: 8192, promptRule: 'MODE: ULTRA MAX PRECISION. Apply maximum engineering rigor: full cross-file audit, zero-tolerance bug detection, exhaustive edge-case handling, and clean production-grade perfection.' }
     };
 
     /* ==================== STATE ==================== */
@@ -948,6 +964,7 @@
       activeTab: 'agent',
       eyeComfort: false,
       rotationStrategy: 'failover',
+      reasoningMode: 'think',
       selectedKeyId: 'auto',
       roundRobinIndex: 0,
       autopilotActive: false,
@@ -1058,6 +1075,7 @@
           const p = JSON.parse(raw);
           if (Array.isArray(p.keys)) state.keys = p.keys;
           if (p.rotationStrategy) state.rotationStrategy = p.rotationStrategy;
+          if (p.reasoningMode && REASONING_MODES[p.reasoningMode]) state.reasoningMode = p.reasoningMode;
           if (typeof p.eyeComfort === 'boolean') state.eyeComfort = p.eyeComfort;
           if (typeof p.agentXp === 'number') state.agentXp = p.agentXp;
           if (Array.isArray(p.memoryFacts)) state.memoryFacts = p.memoryFacts;
@@ -1116,6 +1134,7 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           keys: state.keys,
           rotationStrategy: state.rotationStrategy,
+          reasoningMode: state.reasoningMode,
           eyeComfort: state.eyeComfort,
           agentXp: state.agentXp,
           memoryFacts: state.memoryFacts,
@@ -1391,6 +1410,54 @@
     }
 
     /* ==================== LIVE AI API CLIENT ==================== */
+    async function fetchLiveProviderModels(keyObj) {
+      if (!keyObj || !keyObj.apiKey) return [];
+      try {
+        let discovered = [];
+        if (keyObj.provider === 'gemini') {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(keyObj.apiKey)}`);
+          if (res.ok) {
+            const d = await res.json();
+            discovered = (d.models || [])
+              .filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /gemini/i.test(m.name || ''))
+              .map(m => String(m.name).replace(/^models\//, ''))
+              .sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
+          }
+        } else {
+          const listMap = {
+            openai: 'https://api.openai.com/v1/models',
+            groq: 'https://api.groq.com/openai/v1/models',
+            mistral: 'https://api.mistral.ai/v1/models',
+            deepseek: 'https://api.deepseek.com/models',
+            xai: 'https://api.x.ai/v1/models'
+          };
+          const url = listMap[keyObj.provider];
+          if (url) {
+            const res = await fetch(url, { headers: { Authorization: `Bearer ${keyObj.apiKey}` } });
+            if (res.ok) {
+              const d = await res.json();
+              discovered = (d.data || [])
+                .map(m => m.id)
+                .filter(id => id && !/embed|whisper|tts|dall-e|moderation|audio|realtime/i.test(id))
+                .sort((a, b) => b.localeCompare(a, undefined, { numeric: true }))
+                .slice(0, 25);
+            }
+          }
+        }
+        if (discovered.length) {
+          keyObj.liveModels = discovered;
+          const prov = PROVIDERS[keyObj.provider];
+          if (prov) {
+            prov.models = Array.from(new Set([...discovered, ...prov.models])).slice(0, 40);
+          }
+          safeSaveState();
+        }
+        return discovered;
+      } catch (e) {
+        return [];
+      }
+    }
+
     async function fetchOpenRouterLiveBalance(keyObj) {
       if (keyObj.provider !== 'openrouter') return;
       try {
@@ -1566,7 +1633,9 @@
         ? '\nActive Project Workspace Files (Full Review):\n' + proj.files.slice(0, 16).map(f => `--- FILE: ${f.name} ---\n${f.content.slice(0, 5000)}`).join('\n\n')
         : '\nActive Project Workspace Files: (empty).';
 
+      const rMode = REASONING_MODES[state.reasoningMode] || REASONING_MODES.think;
       return `You are Nexus, the user's personal autonomous AI secretary, developer, game-engine engineer, and GitHub agent.
+- Active Reasoning & Precision Level (${rMode.label}): ${rMode.promptRule}
 - Reply naturally in the user's language (Arabic if they write in Arabic). Be warm, direct, and crystal clear.
 - Automatic Engine & Language Mastery: Automatically detect when the user mentions Godot 4 (GDScript), Unity (C#), Three.js (3D WebGL), Python 3, Java (JDK 21), C++20, HTML/JS, or Android APK — write complete production-ready code immediately without asking them to pick a tab.
 - ALWAYS review the entire project inventory, project master memory, and file contents below before continuing so you NEVER forget prior work or repeat steps.
@@ -1899,30 +1968,32 @@ complete clean code here
 
         let parsed = null, totalTok = 0, usedLabel = '', usedModel = '', latency = 0;
 
-        for (let round = 1; round <= 2; round++) {
-          setAgentLiveStep(round === 1 ? '2/4 استدعاء النموذج وكتابة الحل...' : '3/4 تصحيح ذاتي للأخطاء المكتشفة...', true);
-          const res = await executeWithKeyPool(recentMsgs, state.selectedKeyId, { temperature: 0.55, maxTokens: 3200 });
+        const rMode = REASONING_MODES[state.reasoningMode] || REASONING_MODES.think;
+        const maxRounds = rMode.rounds || 2;
+        for (let round = 1; round <= maxRounds; round++) {
+          setAgentLiveStep(round === 1 ? `[${rMode.label}] 2/4 استدعاء النموذج وكتابة الحل...` : `[${rMode.label}] 3/4 مراجعة وتصحيح ذاتي (جولة ${round}/${maxRounds})...`, true);
+          const res = await executeWithKeyPool(recentMsgs, state.selectedKeyId, { temperature: rMode.temperature, maxTokens: rMode.maxTokens });
           totalTok += res.usage.totalTokens || 0;
           usedLabel = res.usedKey.label; usedModel = res.usedKey.model; latency = res.latencyMs;
           if (res.handoffSummary) pendingMsg.selfHealNotes.push(res.handoffSummary);
           parsed = parseAgentDirectives(res.text);
 
           if (!parsed.files.length) break;
-          setAgentLiveStep('3/4 فحص سلامة الأكواد وتجهيز الفروقات بالأخضر والأحمر...', true);
+          setAgentLiveStep(`[${rMode.label}] 3/4 فحص سلامة الأكواد وتجهيز الفروقات (+/-)...`, true);
           const issues = [];
           parsed.files.forEach(act => {
             const errs = staticVerifyCode(act);
             if (errs.length) issues.push(`${act.file}: ${errs.join(' | ')}`);
           });
           if (!issues.length) {
-            pendingMsg.selfHealNotes.push(`فحص ذاتي (جولة ${round}): تم التحقق من سلامة ${parsed.files.length} ملف.`);
+            pendingMsg.selfHealNotes.push(`[${rMode.label}] فحص ذاتي (جولة ${round}/${maxRounds}): تم التحقق من سلامة ${parsed.files.length} ملف.`);
             break;
           }
-          pendingMsg.selfHealNotes.push(`اكتشف الوكيل أخطاء (${issues.join(' — ')}) وجاري التصحيح...`);
+          pendingMsg.selfHealNotes.push(`[${rMode.label}] اكتشف الوكيل أخطاء (${issues.join(' — ')}) وجاري التصحيح...`);
           renderTimeline(true);
-          if (round < 2) {
+          if (round < maxRounds) {
             recentMsgs.push({ role: 'assistant', content: res.text });
-            recentMsgs.push({ role: 'user', content: `Self-check found issues: ${issues.join('; ')}. Fix and resend clean <<<FILE:...>>> blocks plus <<<LESSON:...>>>.` });
+            recentMsgs.push({ role: 'user', content: `Self-check round ${round}/${maxRounds} found issues: ${issues.join('; ')}. Fix strictly and resend clean <<<FILE:...>>> blocks plus <<<LESSON:...>>>.` });
           }
         }
 
@@ -2341,7 +2412,7 @@ complete clean code here
           untested: 'bg-slate-700/70 text-slate-200 border-slate-600/50|غير مفحوص'
         };
         const st = (stMap[k.status || 'untested'] || stMap.untested).split('|');
-        const modelChoices = Array.from(new Set([k.model || prov.defaultModel, ...prov.models])).filter(Boolean);
+        const modelChoices = Array.from(new Set([...(k.liveModels || []), ...prov.models, k.model || prov.defaultModel])).filter(Boolean);
         return `
           <div class="glass-panel rounded-2xl p-5 space-y-3.5 ${k.enabled ? '' : 'opacity-60'}">
             <div class="flex items-start justify-between gap-2">
@@ -2825,6 +2896,7 @@ complete clean code here
           k.lastError = '';
           recordRealKeyUsage(k, r.usage);
           await fetchOpenRouterLiveBalance(k);
+          await fetchLiveProviderModels(k);
           showToast(`"${k.label}" يعمل • الموديل ${k.model} جاهز ✓ (${k.lastLatency}ms)`, 'success');
           safeSaveState(); renderStatsAndSelectors(); renderKeysList(); renderQuotasAndIq();
           return true;
@@ -2971,6 +3043,12 @@ complete clean code here
         state.taskQueue = state.taskQueue.filter(x => x.id !== b.dataset.qid); safeSaveState(); renderTaskQueue();
       });
       document.getElementById('clearAgentLogBtn').addEventListener('click', () => { getActiveProject().conversation = []; safeSaveState(); renderTimeline(false); });
+      document.getElementById('reasoningModeSelect').addEventListener('change', e => {
+        state.reasoningMode = e.target.value;
+        safeSaveState();
+        const m = REASONING_MODES[state.reasoningMode];
+        if (m) showToast(`تم التبديل إلى ${m.label} (${m.rounds} جولات فحص وتصحيح)`, 'info');
+      });
 
       document.getElementById('agentTimeline').addEventListener('click', e => {
         const copySnip = e.target.closest('.copy-snippet-btn');
@@ -3560,6 +3638,8 @@ complete clean code here
       safeLoadState();
       if (state.eyeComfort) { document.body.classList.add('eye-comfort'); document.getElementById('eyeComfortBadge').textContent = 'مفعّل'; }
       document.getElementById('rotationStrategy').value = state.rotationStrategy;
+      const rmSel = document.getElementById('reasoningModeSelect');
+      if (rmSel) rmSel.value = state.reasoningMode || 'think';
       initEventListeners();
       renderProjectsSidebar();
       renderGithubUi();
