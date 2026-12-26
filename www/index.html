@@ -103,12 +103,6 @@
           <span id="navAgentStatusPill" class="text-xs px-2 py-0.5 rounded-md bg-indigo-500/25 text-indigo-200">جاهز</span>
         </button>
 
-        <button data-tab="engines" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-300 hover:bg-obsidian-800 hover:text-white border border-transparent">
-          <i data-lucide="gamepad-2" class="w-5 h-5 shrink-0"></i>
-          <span class="flex-1 text-right">المحركات والتشغيل الحي</span>
-          <span class="text-xs px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300">6</span>
-        </button>
-
         <button data-tab="github" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-300 hover:bg-obsidian-800 hover:text-white border border-transparent">
           <i data-lucide="git-branch" class="w-5 h-5 shrink-0"></i>
           <span class="flex-1 text-right">GitHub والمستودعات</span>
@@ -312,6 +306,24 @@
           <!-- SCROLLABLE MESSAGES FEED -->
           <div id="agentTimeline" class="flex-1 overflow-y-auto px-4 lg:px-6 py-5 space-y-4"></div>
 
+          <!-- LIVE AGENT ACTIVITY, PAUSE/RESUME & MID-RUN STEERING BAR -->
+          <div id="agentLiveActivityBar" class="hidden px-4 lg:px-6 py-2 bg-obsidian-900/95 border-t border-indigo-500/30 shrink-0">
+            <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span id="agentLivePulseDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+                <span id="agentLiveStepText" class="text-xs sm:text-sm font-semibold text-indigo-200 truncate">جاري مراجعة المشروع والذاكرة...</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span id="steeringQueueBadge" class="hidden text-[11px] px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-semibold"></span>
+                <button id="pauseResumeAgentBtn" type="button" class="px-3 py-1 rounded-lg bg-amber-600/25 hover:bg-amber-600/40 border border-amber-500/40 text-amber-200 text-xs font-bold flex items-center gap-1">
+                  <i data-lucide="pause" class="w-3.5 h-3.5"></i>
+                  <span id="pauseResumeBtnLabel">إيقاف مؤقت</span>
+                </button>
+              </div>
+            </div>
+            <div id="steeringQueuePreview" class="hidden max-w-4xl mx-auto mt-1.5 flex flex-wrap gap-1.5"></div>
+          </div>
+
           <!-- PERMANENTLY FIXED BOTTOM COMPOSER BAR WITH VOICE INPUT -->
           <div class="px-3 sm:px-5 py-3 bg-obsidian-900/98 border-t border-slate-800 shrink-0 z-10">
             <div class="max-w-4xl mx-auto flex items-end gap-2 bg-obsidian-950 border border-slate-700 focus-within:border-indigo-500 rounded-2xl p-2 shadow-xl transition-colors">
@@ -355,6 +367,10 @@
               </div>
             </div>
             <div id="projectFileList" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
+            <div id="checkpointBar" class="hidden pt-2 border-t border-slate-800/80 flex items-center gap-2">
+              <select id="checkpointSelect" class="flex-1 bg-obsidian-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-200 focus:outline-none focus:border-amber-500"></select>
+              <button id="restoreCheckpointBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-amber-600/20 hover:bg-amber-600/35 border border-amber-500/35 text-amber-200 text-[11px] font-bold shrink-0">استعادة</button>
+            </div>
           </div>
 
           <div class="p-4 flex-1 flex flex-col min-h-0">
@@ -717,201 +733,51 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 6: INSTALLED GAME ENGINES, LANGUAGES & LIVE RUNNER ==================== -->
-      <section id="tab-engines" class="tab-view hidden flex-1 overflow-y-auto p-4 lg:p-6">
-        <div class="max-w-6xl mx-auto space-y-5">
-          <!-- Header Summary Banner -->
-          <div class="glass-panel rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <h3 class="text-base sm:text-lg font-bold text-slate-100 flex items-center gap-2">
-                <i data-lucide="cpu" class="w-5 h-5 text-emerald-400"></i>
-                <span>محركات الألعاب ولغات البرمجة المثبتة + التشغيل الحي</span>
-              </h3>
-              <p class="text-xs sm:text-sm text-slate-400 mt-1">Godot 4 و Unity و Three.js 3D و Python 3 و Java و C++20 جاهزة مع قوالب بناء GitHub Actions وتشغيل فوري داخل التطبيق.</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2 text-xs">
-              <span class="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-semibold">Three.js 3D حي ✓</span>
-              <span id="pyodideStatusBadge" class="px-3 py-1.5 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-300 font-semibold">Python 3 (Pyodide) جاهز</span>
-            </div>
+    </main>
+
+  <!-- Smart On-Demand Live Runner Modal (Opens ONLY when clicking Run on HTML/3D/Python) -->
+  <div id="inlineRunnerModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-6">
+    <div class="glass-panel rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden border border-emerald-500/30 shadow-2xl">
+      <div class="px-4 py-3 bg-obsidian-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <i data-lucide="play-circle" class="w-5 h-5 text-emerald-400 shrink-0"></i>
+          <span id="runnerActiveLabel" class="text-sm font-bold text-slate-100 font-mono truncate">معاينة وتشغيل حي</span>
+          <span id="pyodideStatusBadge" class="text-[11px] px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 font-semibold">جاهز</span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <select id="runnerModeSelect" class="bg-obsidian-850 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100">
+            <option value="html3d">HTML / Three.js 3D</option>
+            <option value="python">Python 3 (Pyodide)</option>
+          </select>
+          <button id="runLiveCodeBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1">
+            <i data-lucide="play" class="w-3.5 h-3.5"></i>
+            <span>تشغيل</span>
+          </button>
+          <button id="stopLiveRunnerBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-obsidian-800 hover:bg-obsidian-700 text-slate-200 text-xs">إيقاف</button>
+          <button id="closeInlineRunnerBtn" type="button" class="p-1.5 rounded-lg bg-obsidian-800 hover:bg-rose-600/30 text-slate-300" title="إغلاق">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+      <div class="p-4 flex-1 overflow-y-auto grid grid-cols-1 lg:grid-cols-2 gap-4 min-h-0">
+        <div class="flex flex-col gap-2 min-h-0">
+          <textarea id="runnerCodeArea" rows="12" spellcheck="false" class="code-editor w-full flex-1 bg-obsidian-950 border border-slate-800 rounded-xl p-3 text-xs text-emerald-200 leading-relaxed focus:outline-none focus:border-emerald-500 min-h-[240px]"></textarea>
+        </div>
+        <div class="flex flex-col gap-3 min-h-0">
+          <div id="livePreviewWrapper" class="space-y-1">
+            <iframe id="livePreviewFrame" title="معاينة حية" sandbox="allow-scripts" class="w-full h-56 bg-obsidian-950 rounded-xl border border-slate-700"></iframe>
           </div>
-
-          <!-- Installed Engines & Languages Grid -->
-          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-            <!-- Godot 4 -->
-            <div class="glass-panel rounded-2xl p-4 flex flex-col justify-between gap-3 border border-indigo-500/20">
-              <div class="space-y-2">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-sm font-bold text-slate-100 flex items-center gap-2">
-                    <i data-lucide="gamepad-2" class="w-4 h-4 text-sky-400"></i>
-                    <span>Godot 4 (GDScript)</span>
-                  </span>
-                  <span class="text-[11px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 font-semibold">مثبّت • 2D/3D + APK</span>
-                </div>
-                <p class="text-xs text-slate-400 leading-relaxed">محرك ألعاب مفتوح المصدر مثالي لتصدير APK للأندرويد بسرعة مع قوالب GDScript جاهزة.</p>
-              </div>
-              <div class="flex items-center gap-2 pt-1">
-                <button data-engine-starter="godot" class="engine-starter-btn flex-1 px-3 py-2 rounded-xl bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-500/35 text-indigo-200 text-xs font-bold transition-colors">مشروع بداية</button>
-                <button data-engine-workflow="godot" class="engine-workflow-btn px-3 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-slate-700 text-slate-200 text-xs font-semibold transition-colors">Workflow APK</button>
-              </div>
+          <div class="flex-1 flex flex-col gap-1 min-h-0">
+            <div class="flex items-center justify-between text-xs text-slate-400">
+              <span>المخرجات (Console)</span>
+              <button id="clearRunnerConsoleBtn" type="button" class="text-slate-400 hover:text-slate-200">مسح</button>
             </div>
-
-            <!-- Unity C# -->
-            <div class="glass-panel rounded-2xl p-4 flex flex-col justify-between gap-3 border border-purple-500/20">
-              <div class="space-y-2">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-sm font-bold text-slate-100 flex items-center gap-2">
-                    <i data-lucide="box" class="w-4 h-4 text-purple-400"></i>
-                    <span>Unity Engine (C#)</span>
-                  </span>
-                  <span class="text-[11px] px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-300 font-semibold">مثبّت • ألعاب 3D</span>
-                </div>
-                <p class="text-xs text-slate-400 leading-relaxed">إنشاء سكربتات MonoBehaviour و PlayerController و GameManager بلغة C# مع مسار بناء Unity.</p>
-              </div>
-              <div class="flex items-center gap-2 pt-1">
-                <button data-engine-starter="unity" class="engine-starter-btn flex-1 px-3 py-2 rounded-xl bg-purple-600/25 hover:bg-purple-600/40 border border-purple-500/35 text-purple-200 text-xs font-bold transition-colors">كود بداية C#</button>
-                <button data-engine-workflow="unity" class="engine-workflow-btn px-3 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-slate-700 text-slate-200 text-xs font-semibold transition-colors">Workflow بناء</button>
-              </div>
-            </div>
-
-            <!-- Three.js 3D Live -->
-            <div class="glass-panel rounded-2xl p-4 flex flex-col justify-between gap-3 border border-emerald-500/25">
-              <div class="space-y-2">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-sm font-bold text-slate-100 flex items-center gap-2">
-                    <i data-lucide="boxes" class="w-4 h-4 text-emerald-400"></i>
-                    <span>Three.js (3D WebGL)</span>
-                  </span>
-                  <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-semibold">تشغيل حي فوري</span>
-                </div>
-                <p class="text-xs text-slate-400 leading-relaxed">معاينة ألعاب ومشاهد ثلاثية الأبعاد مباشرة داخل التطبيق في نفس اللحظة بدون تثبيت إضافي.</p>
-              </div>
-              <div class="flex items-center gap-2 pt-1">
-                <button data-engine-starter="threejs" class="engine-starter-btn flex-1 px-3 py-2 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-500/35 text-emerald-200 text-xs font-bold transition-colors">تشغيل مشهد 3D حي</button>
-              </div>
-            </div>
-
-            <!-- Python 3 Pyodide -->
-            <div class="glass-panel rounded-2xl p-4 flex flex-col justify-between gap-3 border border-amber-500/20">
-              <div class="space-y-2">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-sm font-bold text-slate-100 flex items-center gap-2">
-                    <i data-lucide="terminal" class="w-4 h-4 text-amber-400"></i>
-                    <span>Python 3 (Pyodide)</span>
-                  </span>
-                  <span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 font-semibold">تشغيل حي حقيقي</span>
-                </div>
-                <p class="text-xs text-slate-400 leading-relaxed">تنفيذ أكواد بايثون 3 حقيقية داخل المتصفح والتطبيق عبر WebAssembly مع عرض المخرجات فوراً.</p>
-              </div>
-              <div class="flex items-center gap-2 pt-1">
-                <button data-engine-starter="python" class="engine-starter-btn flex-1 px-3 py-2 rounded-xl bg-amber-600/25 hover:bg-amber-600/40 border border-amber-500/35 text-amber-200 text-xs font-bold transition-colors">تشغيل كود Python</button>
-              </div>
-            </div>
-
-            <!-- Java JDK 21 -->
-            <div class="glass-panel rounded-2xl p-4 flex flex-col justify-between gap-3 border border-rose-500/20">
-              <div class="space-y-2">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-sm font-bold text-slate-100 flex items-center gap-2">
-                    <i data-lucide="coffee" class="w-4 h-4 text-rose-400"></i>
-                    <span>Java (JDK 21)</span>
-                  </span>
-                  <span class="text-[11px] px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 font-semibold">مثبّت • أندرويد وخوادم</span>
-                </div>
-                <p class="text-xs text-slate-400 leading-relaxed">قوالب مشاريع Java نظيفة وفحص أقواس وأخطاء تلقائي مع Workflow ترجمة وتشغيل على GitHub.</p>
-              </div>
-              <div class="flex items-center gap-2 pt-1">
-                <button data-engine-starter="java" class="engine-starter-btn flex-1 px-3 py-2 rounded-xl bg-rose-600/25 hover:bg-rose-600/40 border border-rose-500/35 text-rose-200 text-xs font-bold transition-colors">مشروع بداية Java</button>
-                <button data-engine-workflow="java" class="engine-workflow-btn px-3 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-slate-700 text-slate-200 text-xs font-semibold transition-colors">Workflow بناء</button>
-              </div>
-            </div>
-
-            <!-- C++20 -->
-            <div class="glass-panel rounded-2xl p-4 flex flex-col justify-between gap-3 border border-cyan-500/20">
-              <div class="space-y-2">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-sm font-bold text-slate-100 flex items-center gap-2">
-                    <i data-lucide="code-2" class="w-4 h-4 text-cyan-400"></i>
-                    <span>C++20 (g++ / CMake)</span>
-                  </span>
-                  <span class="text-[11px] px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 font-semibold">مثبّت • أداء فائق</span>
-                </div>
-                <p class="text-xs text-slate-400 leading-relaxed">كتابة وفحص برامج ومحركات C++20 مع Workflow ترجمة فورية عبر g++ على GitHub Actions.</p>
-              </div>
-              <div class="flex items-center gap-2 pt-1">
-                <button data-engine-starter="cpp" class="engine-starter-btn flex-1 px-3 py-2 rounded-xl bg-cyan-600/25 hover:bg-cyan-600/40 border border-cyan-500/35 text-cyan-200 text-xs font-bold transition-colors">مشروع بداية C++</button>
-                <button data-engine-workflow="cpp" class="engine-workflow-btn px-3 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-slate-700 text-slate-200 text-xs font-semibold transition-colors">Workflow بناء</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Live In-App Sandbox & Python Runner -->
-          <div class="glass-panel rounded-2xl p-5 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h4 class="text-sm sm:text-base font-bold text-slate-100 flex items-center gap-2">
-                  <i data-lucide="play-circle" class="w-5 h-5 text-emerald-400"></i>
-                  <span>بيئة التشغيل الحي ومعاينة 3D</span>
-                </h4>
-                <p class="text-xs text-slate-400 mt-0.5">شغّل HTML / JS / Three.js 3D أو Python 3 مباشرة هنا أو اسحب أي ملف من مشروعك النشط.</p>
-              </div>
-              <div class="flex flex-wrap items-center gap-2">
-                <select id="runnerModeSelect" class="bg-obsidian-850 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-500">
-                  <option value="html3d">معاينة HTML / JS / Three.js 3D</option>
-                  <option value="python">تشغيل Python 3 (Pyodide)</option>
-                </select>
-                <select id="runnerSourceSelect" class="bg-obsidian-850 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-500 max-w-[180px]">
-                  <option value="__scratch__">محرر التشغيل السريع</option>
-                </select>
-                <button id="runLiveCodeBtn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-emerald-600/20">
-                  <i data-lucide="play" class="w-4 h-4"></i>
-                  <span>تشغيل الآن</span>
-                </button>
-                <button id="stopLiveRunnerBtn" class="px-3 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1">
-                  <i data-lucide="square" class="w-3.5 h-3.5 text-rose-400"></i>
-                  <span>إيقاف</span>
-                </button>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              <!-- Live Runner Code Editor -->
-              <div class="flex flex-col gap-2">
-                <div class="flex items-center justify-between text-xs text-slate-400">
-                  <span id="runnerActiveLabel" class="font-mono text-slate-200">محرر التشغيل السريع</span>
-                  <button id="saveRunnerToProjectBtn" class="text-indigo-300 hover:text-indigo-200 font-semibold flex items-center gap-1">
-                    <i data-lucide="save" class="w-3.5 h-3.5"></i>
-                    <span>حفظ في المشروع</span>
-                  </button>
-                </div>
-                <textarea id="runnerCodeArea" rows="15" spellcheck="false" placeholder="اكتب كود HTML/Three.js أو Python 3 هنا واضغط تشغيل الآن..." class="code-editor w-full flex-1 bg-obsidian-950 border border-slate-800 rounded-xl p-3.5 text-xs sm:text-sm text-emerald-200 leading-relaxed focus:outline-none focus:border-indigo-500 resize-y min-h-[300px]"></textarea>
-              </div>
-
-              <!-- Live Preview Iframe + Console -->
-              <div class="flex flex-col gap-3">
-                <div id="livePreviewWrapper" class="space-y-1.5">
-                  <div class="flex items-center justify-between text-xs text-slate-400">
-                    <span>المعاينة الحية (HTML5 / Three.js 3D)</span>
-                    <span class="text-[11px] text-emerald-400">Sandbox آمن</span>
-                  </div>
-                  <iframe id="livePreviewFrame" title="معاينة حية" sandbox="allow-scripts" class="w-full h-64 bg-obsidian-950 rounded-xl border border-slate-700"></iframe>
-                </div>
-
-                <div class="space-y-1.5 flex-1 flex flex-col">
-                  <div class="flex items-center justify-between text-xs text-slate-400">
-                    <span>مخرجات التشغيل والـ Console</span>
-                    <button id="clearRunnerConsoleBtn" class="text-slate-400 hover:text-slate-200 flex items-center gap-1">
-                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                      <span>مسح</span>
-                    </button>
-                  </div>
-                  <pre id="runnerConsoleOutput" dir="ltr" class="code-editor flex-1 min-h-[120px] max-h-56 overflow-y-auto bg-obsidian-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 whitespace-pre-wrap">جاهز للتشغيل... اختر محركاً من الأعلى أو اضغط "تشغيل الآن".</pre>
-                </div>
-              </div>
-            </div>
+            <pre id="runnerConsoleOutput" dir="ltr" class="code-editor flex-1 min-h-[110px] max-h-48 overflow-y-auto bg-obsidian-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 whitespace-pre-wrap"></pre>
           </div>
         </div>
-      </section>
-    </main>
+      </div>
+    </div>
+  </div>
   </div>
 
   <!-- ==================== MODAL: ADD / EDIT API KEY ==================== -->
@@ -1076,6 +942,11 @@
       roundRobinIndex: 0,
       autopilotActive: false,
       autopilotBusy: false,
+      isAgentBusy: false,
+      isAgentPaused: false,
+      steeringQueue: [],
+      pausedPendingPrompt: '',
+      currentLiveStep: '',
       autopilotTimer: null,
       wakeLockObj: null,
       speechRec: null,
@@ -1117,12 +988,18 @@
           branch: 'main',
           files: [],
           fileHistory: {},
+          dirtyFiles: [],
+          checkpoints: [],
+          projectMemory: { summary: '', completedSteps: [], decisions: [] },
           conversation: []
         };
         state.projects.push(proj);
         state.activeProjectId = proj.id;
       }
       if (!proj.fileHistory) proj.fileHistory = {};
+      if (!Array.isArray(proj.dirtyFiles)) proj.dirtyFiles = [];
+      if (!Array.isArray(proj.checkpoints)) proj.checkpoints = [];
+      if (!proj.projectMemory) proj.projectMemory = { summary: '', completedSteps: [], decisions: [] };
       return proj;
     }
 
@@ -1540,37 +1417,77 @@
       return { text, usage: { promptTokens: u.prompt_tokens || 0, completionTokens: u.completion_tokens || 0, totalTokens: u.total_tokens || ((u.prompt_tokens || 0) + (u.completion_tokens || 0)) } };
     }
 
+    function isKeyAtQuotaCap(keyObj) {
+      ensureKeyUsageStruct(keyObj);
+      if (keyObj.usage.dailyCap > 0 && keyObj.usage.daily >= keyObj.usage.dailyCap) return true;
+      if (keyObj.usage.weeklyCap > 0 && keyObj.usage.weekly >= keyObj.usage.weeklyCap) return true;
+      return false;
+    }
+
     async function executeWithKeyPool(messages, preferredKeyId = 'auto', options = {}) {
       const enabledKeys = state.keys.filter(k => k.enabled);
       if (!enabledKeys.length) throw new Error('لم تضف أي مفتاح API مفعّل بعد. اضغط "إضافة مفتاح" بالأعلى للبدء.');
 
-      let queue = [];
+      let primary = null;
       if (preferredKeyId !== 'auto') {
-        const pinned = enabledKeys.find(k => k.id === preferredKeyId);
-        if (pinned) queue = state.rotationStrategy === 'pinned' ? [pinned] : [pinned, ...enabledKeys.filter(k => k.id !== pinned.id)];
+        primary = enabledKeys.find(k => k.id === preferredKeyId) || null;
       }
-      if (!queue.length) {
+      if (!primary) {
         if (state.rotationStrategy === 'roundrobin') {
           const s = state.roundRobinIndex % enabledKeys.length;
           state.roundRobinIndex = (state.roundRobinIndex + 1) % enabledKeys.length;
-          queue = [...enabledKeys.slice(s), ...enabledKeys.slice(0, s)];
-        } else queue = [...enabledKeys];
+          primary = enabledKeys[s];
+        } else {
+          primary = enabledKeys.find(k => !isKeyAtQuotaCap(k)) || enabledKeys[0];
+        }
+      }
+
+      // Prioritize SAME-PROVIDER keys first on failover, then fallback to other providers
+      let queue = [];
+      if (state.rotationStrategy === 'pinned' && preferredKeyId !== 'auto' && primary) {
+        queue = [primary];
+      } else {
+        const others = enabledKeys.filter(k => k.id !== primary.id);
+        const sameProvider = others.filter(k => k.provider === primary.provider);
+        const diffProvider = others.filter(k => k.provider !== primary.provider);
+        queue = [primary, ...sameProvider, ...diffProvider];
       }
 
       let lastErr = null;
-      for (const keyObj of queue) {
+      let failedKeyInfo = null;
+      for (let i = 0; i < queue.length; i++) {
+        const keyObj = queue[i];
+        if (i === 0 && isKeyAtQuotaCap(keyObj) && queue.length > 1) {
+          failedKeyInfo = { label: keyObj.label, provider: keyObj.provider, model: keyObj.model, reason: 'بلوغ السقف اليومي/الأسبوعي' };
+          continue;
+        }
         const t0 = performance.now();
         try {
-          const result = await invokeProviderAPI(keyObj, messages, options);
+          let callMsgs = messages;
+          if (failedKeyInfo) {
+            const sameType = failedKeyInfo.provider === keyObj.provider;
+            const handoffNote = `[SEAMLESS MODEL HANDOFF] Switched from "${failedKeyInfo.label}" (${failedKeyInfo.model}) due to: ${failedKeyInfo.reason}. You are now continuing seamlessly (${sameType ? 'same provider family' : 'backup provider'}) with the COMPLETE project memory, files, and conversation state. Continue cleanly from the exact point where the previous model stopped without repeating work.`;
+            callMsgs = [
+              { role: 'system', content: messages[0].content + '\n\n' + handoffNote },
+              ...messages.slice(1)
+            ];
+            setAgentLiveStep(`انتقال تلقائي إلى ${keyObj.label} (${sameType ? 'نفس النوع' : 'بديل'}) مع حفظ كامل الذاكرة...`);
+          }
+          const result = await invokeProviderAPI(keyObj, callMsgs, options);
           const ms = Math.round(performance.now() - t0);
           keyObj.status = 'valid'; keyObj.lastLatency = ms; keyObj.lastError = '';
           recordRealKeyUsage(keyObj, result.usage);
           renderStatsAndSelectors(); renderQuotasAndIq(); renderKeysList();
-          return { ...result, usedKey: keyObj, latencyMs: ms };
+          const handoffSummary = failedKeyInfo
+            ? `تم الانتقال تلقائياً من "${failedKeyInfo.label}" إلى "${keyObj.label}" (${failedKeyInfo.provider === keyObj.provider ? 'من نفس النوع' : 'مزود بديل'}) مع نقل كامل الذاكرة وموضع العمل.`
+            : '';
+          if (handoffSummary) showToast(handoffSummary, 'info');
+          return { ...result, usedKey: keyObj, latencyMs: ms, handoffSummary };
         } catch (err) {
           lastErr = err;
           keyObj.status = err.status === 429 ? 'rate_limited' : 'error';
           keyObj.lastError = err.message;
+          failedKeyInfo = { label: keyObj.label, provider: keyObj.provider, model: keyObj.model, reason: err.status === 429 ? 'انتهاء حد التوكن/الطلبات (429)' : err.message };
           safeSaveState(); renderKeysList();
           if (state.rotationStrategy === 'pinned') break;
         }
@@ -1582,10 +1499,14 @@
     function buildUnifiedSystemPrompt() {
       const proj = getActiveProject();
       const memBlock = state.memoryFacts.length
-        ? '\nPermanent User Memory Facts:\n' + state.memoryFacts.map((m, i) => `${i + 1}. ${m.text}`).join('\n')
+        ? '\nPermanent User Memory Facts (NEVER FORGET):\n' + state.memoryFacts.map((m, i) => `${i + 1}. ${m.text}`).join('\n')
+        : '';
+      const pm = proj.projectMemory || { summary: '', completedSteps: [], decisions: [] };
+      const projMemBlock = (pm.summary || (pm.completedSteps && pm.completedSteps.length))
+        ? `\nUnbreakable Project Master Memory (${proj.name}):\n- Current Status & Where We Stopped: ${pm.summary || 'active'}\n- Completed Milestones: ${(pm.completedSteps || []).slice(-10).join(' | ') || 'none'}`
         : '';
       const lessonBlock = state.learnedLessons.length
-        ? '\nLearned Engineering Lessons:\n' + state.learnedLessons.slice(0, 10).map((l, i) => `${i + 1}. ${l.fixRule}`).join('\n')
+        ? '\nLearned Engineering Lessons:\n' + state.learnedLessons.slice(0, 12).map((l, i) => `${i + 1}. ${l.fixRule}`).join('\n')
         : '';
       const ghBlock = state.github.token
         ? `\nGitHub Connected as @${state.github.username || 'user'}. Available repos: ${state.github.repos.slice(0, 20).map(r => r.full_name).join(', ') || 'none loaded'}. Active Project Linked Repo: ${proj.repoFullName || 'none'}.`
@@ -1593,33 +1514,46 @@
       const liveUpdBlock = state.liveUpdate.latest
         ? `\nLatest Live GitHub Broadcast/Update (${state.liveUpdate.repo}): [${state.liveUpdate.latest.version || state.liveUpdate.latest.id.slice(0, 7)}] ${state.liveUpdate.latest.message} (${state.liveUpdate.latest.date || ''})`
         : '';
+      const fileIndexBlock = proj.files.length
+        ? '\nFull Project File Inventory (Review EVERYTHING before continuing):\n' + proj.files.map(f => `- ${f.name} (${f.content.split('\n').length} lines)${(proj.dirtyFiles || []).includes(f.name) ? ' [MODIFIED]' : ''}`).join('\n')
+        : '';
       const filesBlock = proj.files.length
-        ? '\nActive Project Workspace Files:\n' + proj.files.slice(0, 12).map(f => `--- FILE: ${f.name} ---\n${f.content.slice(0, 4500)}`).join('\n\n')
+        ? '\nActive Project Workspace Files (Full Review):\n' + proj.files.slice(0, 16).map(f => `--- FILE: ${f.name} ---\n${f.content.slice(0, 5000)}`).join('\n\n')
         : '\nActive Project Workspace Files: (empty).';
 
       return `You are Nexus, the user's personal autonomous AI secretary, developer, game-engine engineer, and GitHub agent.
-- Reply naturally in the user's language (Arabic if they write in Arabic). If they chat normally, respond warmly and directly.
-- Installed Engines & Languages in Nexus Studio: Godot 4 (GDScript + Android APK workflow), Unity Engine (C# MonoBehaviour + GitHub build workflow), Three.js (instant in-app 3D WebGL live preview), Python 3 (real in-app Pyodide WebAssembly execution), Java (JDK 21 + GitHub Actions), and C++20 (g++ + GitHub Actions). When the user asks to build games or programs in these engines/languages, generate clean, complete, production-ready files using <<<FILE:path>>> tags.
+- Reply naturally in the user's language (Arabic if they write in Arabic). Be warm, direct, and crystal clear.
+- Automatic Engine & Language Mastery: Automatically detect when the user mentions Godot 4 (GDScript), Unity (C#), Three.js (3D WebGL), Python 3, Java (JDK 21), C++20, HTML/JS, or Android APK — write complete production-ready code immediately without asking them to pick a tab.
+- ALWAYS review the entire project inventory, project master memory, and file contents below before continuing so you NEVER forget prior work or repeat steps.
 - You have FULL REAL TOOLS via special tags you can include anywhere in your reply:
-  1. Create or update a workspace file:
+  1. Create or update a workspace file (the UI automatically renders green + added lines & red - deleted lines with line numbers!):
 <<<FILE:path/to/file.ext>>>
 complete clean code here
 <<<END_FILE>>>
-  2. Save an enduring fact to long-term memory:
+  2. Save an enduring user fact to long-term memory:
 <<<MEMORY:concise fact to remember forever>>>
-  3. Record a coding/debugging lesson:
+  3. Update the unbreakable Project Master State (ALWAYS include this after completing a meaningful step so you never lose track even across model switches!):
+<<<PROJECT_STATE:concise summary of what is done now and what the next step is>>>
+  4. Record a coding/debugging lesson:
 <<<LESSON:concise lesson learned>>>
-  4. Control GitHub directly when asked:
+  5. Suggest an interactive 4-option question for the user (the UI automatically adds a 5th custom-answer box so the user can pick 1-4 OR type their own 5th answer!). Use this whenever offering next steps, architecture choices, or clarifying ambiguities:
+<<<ASK_QUESTION:سؤالك المقترح للمستخدم هنا؟>>>
+1. الخيار الأول
+2. الخيار الثاني
+3. الخيار الثالث
+4. الخيار الرابع
+<<<END_ASK_QUESTION>>>
+  6. Control GitHub directly when asked:
      - Switch/open a GitHub repo & pull its files: <<<GITHUB:OPEN_REPO:owner/repo_or_name>>>
-     - Commit & push all workspace files to linked repo: <<<GITHUB:PUSH_ALL:commit message>>>
+     - Commit & push modified workspace files to linked repo: <<<GITHUB:PUSH_ALL:commit message>>>
      - Fetch latest APK download links / Actions artifacts into chat: <<<GITHUB:GET_APK>>>
      - Inspect latest failed GitHub Actions build: <<<GITHUB:FIX_BUILD>>>
      - Broadcast a live update notification to all app users & agents via GitHub: <<<GITHUB:BROADCAST_UPDATE:update message>>>
-- You can also write normal markdown fenced code blocks (\`\`\`lang ... \`\`\`) for copy-paste scripts.${memBlock}${lessonBlock}${ghBlock}${liveUpdBlock}${filesBlock}`;
+- You can also write normal markdown fenced code blocks (\`\`\`lang ... \`\`\`) for copy-paste scripts.${memBlock}${projMemBlock}${lessonBlock}${ghBlock}${liveUpdBlock}${fileIndexBlock}${filesBlock}`;
     }
 
     function parseAgentDirectives(rawText) {
-      const files = [], memories = [], lessons = [], ghCmds = [];
+      const files = [], memories = [], lessons = [], ghCmds = [], projectStates = [], questions = [];
       const fileRe = /<<<FILE:([^\n>]+)>>>\s*\n([\s\S]*?)<<<END_FILE>>>/g;
       let m;
       while ((m = fileRe.exec(rawText)) !== null) files.push({ file: m[1].trim(), content: m[2].replace(/\n$/, '') });
@@ -1627,14 +1561,31 @@ complete clean code here
       const memRe = /<<<MEMORY:([\s\S]*?)>>>/g;
       while ((m = memRe.exec(rawText)) !== null) if (m[1].trim()) memories.push(m[1].trim());
 
+      const psRe = /<<<PROJECT_STATE:([\s\S]*?)>>>/g;
+      while ((m = psRe.exec(rawText)) !== null) if (m[1].trim()) projectStates.push(m[1].trim());
+
       const lesRe = /<<<LESSON:([\s\S]*?)>>>/g;
       while ((m = lesRe.exec(rawText)) !== null) if (m[1].trim()) lessons.push(m[1].trim());
+
+      const qRe = /<<<ASK_QUESTION:([^\n>]+)>>>\s*\n([\s\S]*?)<<<END_ASK_QUESTION>>>/g;
+      while ((m = qRe.exec(rawText)) !== null) {
+        const qTitle = m[1].trim();
+        const opts = m[2].split('\n').map(l => l.replace(/^\s*[0-9٠-٩]+[.)\-:]\s*/, '').trim()).filter(Boolean).slice(0, 4);
+        if (qTitle && opts.length) questions.push({ id: uid(), question: qTitle, options: opts, answered: '' });
+      }
 
       const ghRe = /<<<GITHUB:([A-Z_]+)(?::([^\n>]*))?>>>/g;
       while ((m = ghRe.exec(rawText)) !== null) ghCmds.push({ cmd: m[1].trim(), arg: (m[2] || '').trim() });
 
-      const cleanText = rawText.replace(fileRe, '').replace(memRe, '').replace(lesRe, '').replace(ghRe, '').trim();
-      return { cleanText, files, memories, lessons, ghCmds };
+      const cleanText = rawText
+        .replace(fileRe, '')
+        .replace(memRe, '')
+        .replace(psRe, '')
+        .replace(lesRe, '')
+        .replace(qRe, '')
+        .replace(ghRe, '')
+        .trim();
+      return { cleanText, files, memories, projectStates, lessons, ghCmds, questions };
     }
 
     function staticVerifyCode(act) {
@@ -1656,25 +1607,105 @@ complete clean code here
       return issues;
     }
 
+    function computeUnifiedDiff(oldText, newText) {
+      const a = oldText ? String(oldText).split('\n') : [];
+      const b = newText ? String(newText).split('\n') : [];
+      const rows = [];
+      let added = 0, removed = 0;
+
+      // Fast LCS for files up to 350 lines; smart line-set diff for larger files
+      if (a.length * b.length <= 120000) {
+        const m = a.length, n = b.length;
+        const dp = Array.from({ length: m + 1 }, () => new Int32Array(n + 1));
+        for (let i = m - 1; i >= 0; i--) {
+          for (let j = n - 1; j >= 0; j--) {
+            dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+          }
+        }
+        let i = 0, j = 0;
+        while (i < m && j < n) {
+          if (a[i] === b[j]) {
+            rows.push({ type: 'ctx', oldLine: i + 1, newLine: j + 1, text: a[i] });
+            i++; j++;
+          } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+            rows.push({ type: 'del', oldLine: i + 1, newLine: null, text: a[i] });
+            removed++; i++;
+          } else {
+            rows.push({ type: 'add', oldLine: null, newLine: j + 1, text: b[j] });
+            added++; j++;
+          }
+        }
+        while (i < m) { rows.push({ type: 'del', oldLine: i + 1, newLine: null, text: a[i] }); removed++; i++; }
+        while (j < n) { rows.push({ type: 'add', oldLine: null, newLine: j + 1, text: b[j] }); added++; j++; }
+      } else {
+        const bSet = new Set(b), aSet = new Set(a);
+        a.forEach((line, idx) => { if (!bSet.has(line)) { rows.push({ type: 'del', oldLine: idx + 1, newLine: null, text: line }); removed++; } });
+        b.forEach((line, idx) => { if (!aSet.has(line)) { rows.push({ type: 'add', oldLine: null, newLine: idx + 1, text: line }); added++; } });
+      }
+
+      // Compact context: keep changed lines + 1 surrounding context line (capped at 120 rows for crisp UI)
+      const keep = new Set();
+      rows.forEach((r, idx) => {
+        if (r.type !== 'ctx') {
+          keep.add(idx);
+          if (idx > 0) keep.add(idx - 1);
+          if (idx + 1 < rows.length) keep.add(idx + 1);
+        }
+      });
+      const compact = rows.filter((_, idx) => keep.has(idx)).slice(0, 120);
+      return { added, removed, lines: compact };
+    }
+
+    function saveProjectCheckpoint(label = '') {
+      const proj = getActiveProject();
+      if (!proj.files.length) return;
+      const nowStr = new Date().toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' });
+      proj.checkpoints.unshift({
+        id: uid(),
+        label: label || `نسخة تلقائية (${nowStr})`,
+        time: nowStr,
+        files: proj.files.map(f => ({ name: f.name, content: f.content }))
+      });
+      proj.checkpoints = proj.checkpoints.slice(0, 12);
+      renderCheckpointBar();
+    }
+
+    function renderCheckpointBar() {
+      const proj = getActiveProject();
+      const bar = document.getElementById('checkpointBar');
+      const sel = document.getElementById('checkpointSelect');
+      if (!bar || !sel) return;
+      if (!proj.checkpoints || !proj.checkpoints.length) {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      sel.innerHTML = proj.checkpoints.map(cp => `<option value="${cp.id}">${escapeHtml(cp.label)} (${cp.files.length} ملف)</option>`).join('');
+    }
+
     function applyFilesWithHistory(fileActs) {
       const proj = getActiveProject();
+      saveProjectCheckpoint(`قبل تعديل ${fileActs[0]?.file || 'الملفات'}`);
       const diffs = [];
       fileActs.forEach(act => {
         const existing = proj.files.find(f => f.name === act.file);
         if (existing) {
           proj.fileHistory[act.file] = existing.content;
-          const d = computeLineDiffStats(existing.content, act.content);
+          const d = computeUnifiedDiff(existing.content, act.content);
           existing.content = act.content;
           diffs.push({ file: act.file, ...d, canUndo: true });
         } else {
           proj.files.push({ name: act.file, content: act.content });
-          diffs.push({ file: act.file, added: act.content.split('\n').length, removed: 0, canUndo: false });
+          const d = computeUnifiedDiff('', act.content);
+          diffs.push({ file: act.file, ...d, canUndo: false });
         }
+        if (!proj.dirtyFiles.includes(act.file)) proj.dirtyFiles.push(act.file);
         state.activeFileName = act.file;
       });
       safeSaveState();
       renderProjectFiles();
       renderActiveCodeEditor();
+      renderCheckpointBar();
       return diffs;
     }
 
@@ -1697,11 +1728,15 @@ complete clean code here
             renderGithubUi();
           } else if (c.cmd === 'PUSH_ALL') {
             if (!proj.repoFullName) throw new Error('لا يوجد مستودع مرتبط بهذا المشروع بعد.');
+            const toPush = (proj.dirtyFiles && proj.dirtyFiles.length)
+              ? proj.files.filter(f => proj.dirtyFiles.includes(f.name))
+              : proj.files;
             let pushed = 0;
-            for (const f of proj.files) {
+            for (const f of toPush) {
               await ghPushFile(proj.repoFullName, f.name, f.content, c.arg || 'Update by Nexus AI Agent', proj.branch || 'main');
               pushed++;
             }
+            proj.dirtyFiles = [];
             await publishGithubUpdateFeed(proj.repoFullName, proj.branch || 'main', {
               version: 'auto-' + new Date().toISOString().slice(5, 16).replace('T', ' '),
               message: c.arg || `تم رفع ${pushed} ملف جديد إلى ${proj.repoFullName}`,
@@ -1743,18 +1778,66 @@ complete clean code here
       safeSaveState();
     }
 
-    async function sendUserMessage(text) {
-      const proj = getActiveProject();
-      const runBtn = document.getElementById('runAgentBtn');
-      runBtn.disabled = true;
-      runBtn.classList.add('opacity-60');
+    function setAgentLiveStep(stepText, show = true) {
+      state.currentLiveStep = stepText;
+      const bar = document.getElementById('agentLiveActivityBar');
+      const txt = document.getElementById('agentLiveStepText');
+      const dot = document.getElementById('agentLivePulseDot');
+      const lbl = document.getElementById('pauseResumeBtnLabel');
+      const sBadge = document.getElementById('steeringQueueBadge');
+      const sPrev = document.getElementById('steeringQueuePreview');
+      if (!bar) return;
 
+      if (!show && !state.isAgentPaused && !state.steeringQueue.length) {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      if (txt) txt.textContent = state.isAgentPaused ? 'متوقف مؤقتاً — أضف تعديلك أو اضغط "إكمال" للمتابعة فوق عملك' : stepText;
+      if (dot) dot.className = state.isAgentPaused
+        ? 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0'
+        : 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0';
+      if (lbl) lbl.textContent = state.isAgentPaused ? 'إكمال العمل' : 'إيقاف مؤقت';
+
+      if (sBadge && sPrev) {
+        if (state.steeringQueue.length) {
+          sBadge.textContent = `${state.steeringQueue.length} توجيه مضاف`;
+          sBadge.classList.remove('hidden');
+          sPrev.classList.remove('hidden');
+          sPrev.innerHTML = state.steeringQueue.map(s => `<span class="text-[11px] px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-200">توجيه حي: ${escapeHtml(s.slice(0, 80))}</span>`).join('');
+        } else {
+          sBadge.classList.add('hidden');
+          sPrev.classList.add('hidden');
+          sPrev.innerHTML = '';
+        }
+      }
+    }
+
+    async function sendUserMessage(text, isSteeringContinuation = false) {
+      const proj = getActiveProject();
       const nowStr = new Date().toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' });
-      proj.conversation.push({ id: uid(), role: 'user', content: text, time: nowStr });
+
+      // If agent is currently working OR paused, inject seamlessly into Live Steering Queue!
+      if ((state.isAgentBusy || state.isAgentPaused) && !isSteeringContinuation) {
+        state.steeringQueue.push(text);
+        proj.conversation.push({ id: uid(), role: 'user', content: text, time: nowStr, isSteering: true });
+        safeSaveState();
+        renderTimeline(true);
+        setAgentLiveStep(state.currentLiveStep || 'جاري العمل...', true);
+        showToast(state.isAgentPaused ? 'تمت إضافة توجيهك — اضغط "إكمال العمل" ليكمل فوق كلامك!' : 'تمت إضافة توجيهك الحي! سيكمل الوكيل فوق كلامك مباشرة.', 'success');
+        return;
+      }
+
+      state.isAgentBusy = true;
+      setAgentLiveStep('1/4 مراجعة شاملة لكامل المشروع والذاكرة الدائمة...', true);
+
+      if (!isSteeringContinuation) {
+        proj.conversation.push({ id: uid(), role: 'user', content: text, time: nowStr });
+      }
 
       const pendingMsg = {
         id: uid(), role: 'assistant', status: 'running', content: '', time: nowStr,
-        meta: 'جاري التواصل مع النموذج...', selfHealNotes: [], ghNotes: [], apkLinks: [], actions: [], diffs: [], error: ''
+        meta: 'مراجعة المشروع والذاكرة...', selfHealNotes: [], ghNotes: [], apkLinks: [], actions: [], diffs: [], questions: [], error: ''
       };
       proj.conversation.push(pendingMsg);
       safeSaveState();
@@ -1765,19 +1848,22 @@ complete clean code here
           { role: 'system', content: buildUnifiedSystemPrompt() },
           ...proj.conversation
             .filter(m => m.id !== pendingMsg.id && !m.error && m.content)
-            .slice(-14)
-            .map(m => ({ role: m.role, content: m.content }))
+            .slice(-18)
+            .map(m => ({ role: m.role, content: m.isSteering ? `[توجيه حي من المستخدم أثناء العمل]: ${m.content}` : m.content }))
         ];
 
         let parsed = null, totalTok = 0, usedLabel = '', usedModel = '', latency = 0;
 
         for (let round = 1; round <= 2; round++) {
+          setAgentLiveStep(round === 1 ? '2/4 استدعاء النموذج وكتابة الحل...' : '3/4 تصحيح ذاتي للأخطاء المكتشفة...', true);
           const res = await executeWithKeyPool(recentMsgs, state.selectedKeyId, { temperature: 0.55, maxTokens: 3200 });
           totalTok += res.usage.totalTokens || 0;
           usedLabel = res.usedKey.label; usedModel = res.usedKey.model; latency = res.latencyMs;
+          if (res.handoffSummary) pendingMsg.selfHealNotes.push(res.handoffSummary);
           parsed = parseAgentDirectives(res.text);
 
           if (!parsed.files.length) break;
+          setAgentLiveStep('3/4 فحص سلامة الأكواد وتجهيز الفروقات بالأخضر والأحمر...', true);
           const issues = [];
           parsed.files.forEach(act => {
             const errs = staticVerifyCode(act);
@@ -1798,9 +1884,11 @@ complete clean code here
         pendingMsg.status = 'done';
         pendingMsg.content = parsed.cleanText || (parsed.files.length ? `تم تحديث ${parsed.files.length} ملف في المشروع.` : '(رد فارغ)');
         pendingMsg.actions = parsed.files;
+        pendingMsg.questions = parsed.questions || [];
         pendingMsg.meta = `${usedLabel} • ${usedModel} • ${fmtNum(totalTok)} توكن • ${latency}ms`;
 
         if (parsed.files.length) {
+          setAgentLiveStep('4/4 حفظ التعديلات وتوليد الفروقات (+/-)...', true);
           pendingMsg.diffs = applyFilesWithHistory(parsed.files);
           state.agentXp += 15;
         }
@@ -1811,6 +1899,14 @@ complete clean code here
             }
           });
         }
+        if (parsed.projectStates.length) {
+          const latestPs = parsed.projectStates[parsed.projectStates.length - 1];
+          proj.projectMemory.summary = latestPs;
+          proj.projectMemory.completedSteps.push(`[${nowStr}] ${latestPs}`);
+          proj.projectMemory.completedSteps = proj.projectMemory.completedSteps.slice(-20);
+        } else if (parsed.files.length) {
+          proj.projectMemory.summary = `آخر تعديل (${nowStr}): تحديث ${parsed.files.map(f => f.file).join(', ')}`;
+        }
         if (parsed.lessons.length) {
           parsed.lessons.forEach(rule => {
             state.agentXp += 25;
@@ -1818,6 +1914,7 @@ complete clean code here
           });
         }
         if (parsed.ghCmds.length) {
+          setAgentLiveStep('4/4 تنفيذ أوامر GitHub...', true);
           await executeGithubDirectives(parsed.ghCmds, pendingMsg);
         }
         safeSaveState();
@@ -1829,10 +1926,18 @@ complete clean code here
         pendingMsg.meta = 'تنبيه';
         showToast(err.message, 'error');
       } finally {
-        runBtn.disabled = false;
-        runBtn.classList.remove('opacity-60');
+        state.isAgentBusy = false;
         safeSaveState();
         renderTimeline(true);
+
+        // If user sent Live Steering notes while working (and not paused), seamlessly continue on top of them!
+        if (state.steeringQueue.length && !state.isAgentPaused) {
+          const mergedSteering = state.steeringQueue.splice(0, state.steeringQueue.length).join('\n- ');
+          setAgentLiveStep('تطبيق توجيهك الحي وإكمال العمل فوقه...', true);
+          await sendUserMessage(`توجيه حي إضافي من المستخدم فوق العمل السابق مباشرة — التزم به وأكمل:\n- ${mergedSteering}`, true);
+        } else {
+          setAgentLiveStep('', false);
+        }
       }
     }
 
@@ -1959,7 +2064,6 @@ complete clean code here
       });
       const titles = {
         agent: ['الوكيل والمحادثة', 'مشروع نشط • ذاكرة دائمة • تحكم كامل بـ GitHub'],
-        engines: ['المحركات والتشغيل الحي', 'Godot 4 • Unity C# • Three.js 3D • Python 3 • Java • C++20'],
         github: ['GitHub والمستودعات', 'اربط حسابك، تحكم بالمستودعات، وابنِ وارسل رابط APK داخل المحادثة'],
         keys: ['خزنة المفاتيح والنماذج', 'أضف أي عدد من مفاتيح AI وشاهد التوكن الحقيقي لكل مفتاح'],
         quotas: ['الذاكرة والتوكن الحقيقي', 'إدارة الذاكرة الدائمة للوكيل واستهلاك التوكن الحقيقي لكل مفتاح'],
@@ -1967,7 +2071,6 @@ complete clean code here
       };
       document.getElementById('pageTitle').textContent = titles[tabName][0];
       document.getElementById('pageSubtitle').textContent = titles[tabName][1];
-      if (tabName === 'engines') refreshRunnerSourceDropdown();
       closeMobileSidebar();
     }
 
@@ -2283,7 +2386,7 @@ complete clean code here
 
       container.innerHTML = `<div class="max-w-4xl mx-auto space-y-4">` + proj.conversation.map(m => {
         if (m.role === 'user') {
-          return `<div class="flex justify-start"><div class="max-w-[88%] rounded-2xl px-4 py-3 bg-indigo-600/20 border border-indigo-500/35 text-slate-100 text-sm sm:text-base leading-relaxed whitespace-pre-wrap">${escapeHtml(m.content)}</div></div>`;
+          return `<div class="flex justify-start"><div class="max-w-[88%] rounded-2xl px-4 py-3 ${m.isSteering ? 'bg-emerald-600/20 border border-emerald-500/40' : 'bg-indigo-600/20 border border-indigo-500/35'} text-slate-100 text-sm sm:text-base leading-relaxed whitespace-pre-wrap">${m.isSteering ? '<span class="block text-[11px] font-bold text-emerald-300 mb-1">⚡ توجيه حي أثناء العمل</span>' : ''}${escapeHtml(m.content)}</div></div>`;
         }
         return `
           <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-3">
@@ -2301,22 +2404,67 @@ complete clean code here
               </div>` : ''}
             ${m.content ? `<div class="text-sm sm:text-base text-slate-100">${renderMessageRichHtml(m.content, m.id)}</div>` : ''}
             ${m.actions?.length ? `
-              <div class="space-y-2 pt-1">
+              <div class="space-y-2.5 pt-1">
                 ${m.actions.map((act, idx) => {
                   const d = m.diffs?.[idx];
+                  const isRunnable = /\.(html?|js|py)$/i.test(act.file || '');
+                  const diffRowsHtml = (d && Array.isArray(d.lines) && d.lines.length) ? `
+                    <div class="border-t border-slate-800/80 bg-obsidian-950/95 max-h-60 overflow-y-auto font-mono text-[11px] sm:text-xs leading-relaxed" dir="ltr">
+                      ${d.lines.map(row => {
+                        if (row.type === 'add') {
+                          return `<div class="flex items-start bg-emerald-500/12 text-emerald-200 border-l-2 border-emerald-400 px-2 py-0.5"><span class="w-9 text-right pr-2 select-none text-emerald-400 font-bold shrink-0">+${row.newLine}</span><span class="whitespace-pre-wrap break-all flex-1">${escapeHtml(row.text)}</span></div>`;
+                        }
+                        if (row.type === 'del') {
+                          return `<div class="flex items-start bg-rose-500/12 text-rose-200 border-l-2 border-rose-400 px-2 py-0.5 line-through opacity-85"><span class="w-9 text-right pr-2 select-none text-rose-400 font-bold shrink-0">-${row.oldLine}</span><span class="whitespace-pre-wrap break-all flex-1">${escapeHtml(row.text)}</span></div>`;
+                        }
+                        return `<div class="flex items-start text-slate-500 px-2 py-0.5"><span class="w-9 text-right pr-2 select-none shrink-0">${row.newLine || row.oldLine || ''}</span><span class="whitespace-pre-wrap break-all flex-1">${escapeHtml(row.text)}</span></div>`;
+                      }).join('')}
+                    </div>` : '';
                   return `
-                    <div class="flex flex-wrap items-center justify-between gap-2 bg-emerald-950/35 border border-emerald-500/30 rounded-xl px-3.5 py-2.5">
-                      <div class="flex items-center gap-2 min-w-0">
-                        <span class="text-xs sm:text-sm font-mono text-emerald-300 truncate" dir="ltr">${escapeHtml(act.file)}</span>
-                        ${d ? `<span class="text-[11px] font-mono text-emerald-400">+${d.added}</span><span class="text-[11px] font-mono text-rose-400">-${d.removed}</span>` : ''}
+                    <div class="rounded-xl overflow-hidden border border-emerald-500/30 bg-emerald-950/25">
+                      <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5">
+                        <div class="flex items-center gap-2 min-w-0">
+                          <span class="text-xs sm:text-sm font-mono text-emerald-300 font-semibold truncate" dir="ltr">${escapeHtml(act.file)}</span>
+                          ${d ? `<span class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">+${d.added}</span><span class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold">-${d.removed}</span>` : ''}
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                          ${isRunnable ? `<button class="run-action-file-btn px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs text-white font-bold" data-file="${escapeHtml(act.file)}">▶ تشغيل</button>` : ''}
+                          <button class="copy-action-file-btn px-2.5 py-1 rounded-lg bg-obsidian-800 hover:bg-obsidian-700 text-xs text-slate-200" data-msg="${m.id}" data-idx="${idx}">نسخ</button>
+                          <button class="open-generated-file-btn px-2.5 py-1 rounded-lg bg-indigo-600/30 hover:bg-indigo-600/45 text-xs text-indigo-100 font-semibold" data-msg="${m.id}" data-idx="${idx}">فتح</button>
+                          ${d?.canUndo ? `<button class="undo-action-file-btn px-2.5 py-1 rounded-lg bg-amber-600/25 hover:bg-amber-600/40 text-xs text-amber-200" data-file="${escapeHtml(act.file)}">تراجع</button>` : ''}
+                        </div>
                       </div>
-                      <div class="flex items-center gap-1.5 shrink-0">
-                        <button class="copy-action-file-btn px-2.5 py-1 rounded-lg bg-obsidian-800 hover:bg-obsidian-700 text-xs text-slate-200" data-msg="${m.id}" data-idx="${idx}">نسخ</button>
-                        <button class="open-generated-file-btn px-2.5 py-1 rounded-lg bg-emerald-600/30 hover:bg-emerald-600/45 text-xs text-emerald-100 font-semibold" data-msg="${m.id}" data-idx="${idx}">فتح</button>
-                        ${d?.canUndo ? `<button class="undo-action-file-btn px-2.5 py-1 rounded-lg bg-amber-600/25 hover:bg-amber-600/40 text-xs text-amber-200" data-file="${escapeHtml(act.file)}">تراجع</button>` : ''}
-                      </div>
+                      ${diffRowsHtml}
                     </div>`;
                 }).join('')}
+              </div>` : ''}
+            ${m.questions?.length ? `
+              <div class="space-y-3 pt-2">
+                ${m.questions.map(q => `
+                  <div class="rounded-2xl bg-indigo-950/40 border border-indigo-500/35 p-4 space-y-2.5">
+                    <p class="text-xs sm:text-sm font-bold text-indigo-200 flex items-center gap-2">
+                      <i data-lucide="help-circle" class="w-4 h-4 text-indigo-400 shrink-0"></i>
+                      <span>${escapeHtml(q.question)}</span>
+                    </p>
+                    ${q.answered ? `
+                      <div class="px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-xs text-emerald-200 font-semibold">✓ إجابتك المختارة: ${escapeHtml(q.answered)}</div>
+                    ` : `
+                      <div class="space-y-1.5">
+                        ${q.options.map((opt, oi) => `
+                          <button type="button" class="agent-q-opt-btn w-full text-right px-3.5 py-2.5 rounded-xl bg-obsidian-900/90 hover:bg-indigo-600/30 border border-slate-700 hover:border-indigo-400/60 text-xs sm:text-sm text-slate-100 flex items-center gap-2.5 transition-all" data-msg="${m.id}" data-qid="${q.id}" data-answer="${escapeHtml(opt)}">
+                            <span class="w-6 h-6 rounded-lg bg-indigo-500/20 text-indigo-300 font-bold text-xs flex items-center justify-center shrink-0">${oi + 1}</span>
+                            <span class="flex-1">${escapeHtml(opt)}</span>
+                          </button>
+                        `).join('')}
+                        <div class="flex items-center gap-2 pt-1">
+                          <span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold text-xs flex items-center justify-center shrink-0">5</span>
+                          <input type="text" class="agent-q-custom-input flex-1 bg-obsidian-950 border border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-400 focus:outline-none" data-msg="${m.id}" data-qid="${q.id}" placeholder="أو اكتب إجابتك الخاصة من عندك هنا..." />
+                          <button type="button" class="agent-q-custom-send px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shrink-0" data-msg="${m.id}" data-qid="${q.id}">إرسال</button>
+                        </div>
+                      </div>
+                    `}
+                  </div>
+                `).join('')}
               </div>` : ''}
             ${m.error ? `<p class="text-xs sm:text-sm text-rose-300 bg-rose-950/40 border border-rose-500/25 rounded-xl p-3">${escapeHtml(m.error)}</p>` : ''}
           </div>`;
@@ -2482,8 +2630,12 @@ complete clean code here
         if (!proj.repoFullName) return showToast('اربط مستودع GitHub بالمشروع أولاً', 'warning');
         if (!proj.files.length) return showToast('لا توجد ملفات لرفعها', 'warning');
         try {
+          const toPush = (proj.dirtyFiles && proj.dirtyFiles.length)
+            ? proj.files.filter(f => proj.dirtyFiles.includes(f.name))
+            : proj.files;
           let n = 0;
-          for (const f of proj.files) { await ghPushFile(proj.repoFullName, f.name, f.content, 'Update from Nexus AI Studio', proj.branch || 'main'); n++; }
+          for (const f of toPush) { await ghPushFile(proj.repoFullName, f.name, f.content, 'Update from Nexus AI Studio', proj.branch || 'main'); n++; }
+          proj.dirtyFiles = [];
           await publishGithubUpdateFeed(proj.repoFullName, proj.branch || 'main', {
             version: 'update-' + new Date().toISOString().slice(5, 16).replace('T', ' '),
             message: `تم تحديث ${n} ملف في ${proj.repoFullName} من داخل Nexus AI Studio`,
@@ -2736,6 +2888,31 @@ complete clean code here
           if (a) { state.activeFileName = a.file; renderProjectFiles(); renderActiveCodeEditor(); const p = document.getElementById('workspacePanel'); p.classList.remove('hidden'); p.classList.add('flex'); }
           return;
         }
+        const runAct = e.target.closest('.run-action-file-btn');
+        if (runAct) { openFileInLiveRunner(runAct.dataset.file, true); return; }
+
+        const qOpt = e.target.closest('.agent-q-opt-btn');
+        if (qOpt) {
+          const proj = getActiveProject();
+          const m = proj.conversation.find(x => x.id === qOpt.dataset.msg);
+          const q = m?.questions?.find(x => x.id === qOpt.dataset.qid);
+          const ans = qOpt.dataset.answer || '';
+          if (q && ans) { q.answered = ans; safeSaveState(); renderTimeline(false); sendUserMessage(ans); }
+          return;
+        }
+
+        const qCustomBtn = e.target.closest('.agent-q-custom-send');
+        if (qCustomBtn) {
+          const inp = document.querySelector(`.agent-q-custom-input[data-qid="${qCustomBtn.dataset.qid}"]`);
+          const ans = (inp?.value || '').trim();
+          if (!ans) return showToast('اكتب إجابتك الخاصة أولاً', 'warning');
+          const proj = getActiveProject();
+          const m = proj.conversation.find(x => x.id === qCustomBtn.dataset.msg);
+          const q = m?.questions?.find(x => x.id === qCustomBtn.dataset.qid);
+          if (q) { q.answered = ans; safeSaveState(); renderTimeline(false); sendUserMessage(ans); }
+          return;
+        }
+
         const undoAct = e.target.closest('.undo-action-file-btn');
         if (undoAct) {
           const proj = getActiveProject(), fn = undoAct.dataset.file;
@@ -2746,6 +2923,38 @@ complete clean code here
             safeSaveState(); renderActiveCodeEditor(); showToast(`تم التراجع عن تعديل ${fn}`, 'success');
           }
         }
+      });
+
+      // Pause / Resume & Checkpoint Restore Controls
+      document.getElementById('pauseResumeAgentBtn').addEventListener('click', async () => {
+        state.isAgentPaused = !state.isAgentPaused;
+        if (state.isAgentPaused) {
+          setAgentLiveStep('', true);
+          showToast('تم إيقاف الوكيل مؤقتاً. أضف توجيهك أو اضغط "إكمال العمل".', 'info');
+        } else {
+          if (state.steeringQueue.length && !state.isAgentBusy) {
+            const merged = state.steeringQueue.splice(0, state.steeringQueue.length).join('\n- ');
+            setAgentLiveStep('إكمال العمل فوق توجيهك المضاف...', true);
+            await sendUserMessage(`أكمل العمل من حيث توقفت مع الالتزام بهذه التوجيهات المضافة:\n- ${merged}`, true);
+          } else {
+            setAgentLiveStep(state.isAgentBusy ? state.currentLiveStep : '', state.isAgentBusy);
+            showToast('تم استئناف عمل الوكيل', 'success');
+          }
+        }
+      });
+
+      document.getElementById('restoreCheckpointBtn').addEventListener('click', () => {
+        const proj = getActiveProject();
+        const cpId = document.getElementById('checkpointSelect').value;
+        const cp = (proj.checkpoints || []).find(c => c.id === cpId);
+        if (!cp) return;
+        proj.files = cp.files.map(f => ({ name: f.name, content: f.content }));
+        proj.dirtyFiles = proj.files.map(f => f.name);
+        state.activeFileName = proj.files[0]?.name || null;
+        safeSaveState();
+        renderProjectFiles();
+        renderActiveCodeEditor();
+        showToast(`تمت استعادة نقطة الحفظ: ${cp.label}`, 'success');
       });
 
       // Workspace File Controls
@@ -2821,61 +3030,22 @@ complete clean code here
         state.activeFileName = name; safeSaveState(); closeNf(); renderProjectFiles(); renderActiveCodeEditor();
       });
 
-      /* ==================== ENGINES & LIVE RUNNER EVENTS ==================== */
+      /* ==================== SMART ON-DEMAND INLINE RUNNER EVENTS ==================== */
       document.getElementById('runActiveFileBtn').addEventListener('click', () => {
         const f = getActiveProject().files.find(x => x.name === state.activeFileName);
         if (!f) return showToast('افتح ملفاً أولاً لتشغيله', 'warning');
         openFileInLiveRunner(f.name, true);
       });
 
-      document.querySelectorAll('.engine-starter-btn').forEach(btn => {
-        btn.addEventListener('click', () => createEngineStarter(btn.dataset.engineStarter));
-      });
-
-      document.querySelectorAll('.engine-workflow-btn').forEach(btn => {
-        btn.addEventListener('click', () => createEngineWorkflow(btn.dataset.engineWorkflow));
+      document.getElementById('closeInlineRunnerBtn').addEventListener('click', () => {
+        const m = document.getElementById('inlineRunnerModal');
+        m.classList.add('hidden'); m.classList.remove('flex');
+        document.getElementById('livePreviewFrame').srcdoc = '';
       });
 
       document.getElementById('runnerModeSelect').addEventListener('change', e => {
         const isPy = e.target.value === 'python';
         document.getElementById('livePreviewWrapper').classList.toggle('hidden', isPy);
-      });
-
-      document.getElementById('runnerSourceSelect').addEventListener('change', e => {
-        const val = e.target.value;
-        if (val === '__scratch__') {
-          document.getElementById('runnerActiveLabel').textContent = 'محرر التشغيل السريع';
-          return;
-        }
-        const f = getActiveProject().files.find(x => x.name === val);
-        if (f) {
-          document.getElementById('runnerCodeArea').value = f.content;
-          document.getElementById('runnerActiveLabel').textContent = f.name;
-          const isPy = f.name.toLowerCase().endsWith('.py');
-          document.getElementById('runnerModeSelect').value = isPy ? 'python' : 'html3d';
-          document.getElementById('livePreviewWrapper').classList.toggle('hidden', isPy);
-        }
-      });
-
-      document.getElementById('saveRunnerToProjectBtn').addEventListener('click', () => {
-        const code = document.getElementById('runnerCodeArea').value;
-        const src = document.getElementById('runnerSourceSelect').value;
-        const mode = document.getElementById('runnerModeSelect').value;
-        const proj = getActiveProject();
-        const targetName = src === '__scratch__' ? (mode === 'python' ? 'main.py' : 'scene3d.html') : src;
-        const existing = proj.files.find(f => f.name === targetName);
-        if (existing) {
-          proj.fileHistory[targetName] = existing.content;
-          existing.content = code;
-        } else {
-          proj.files.push({ name: targetName, content: code });
-        }
-        state.activeFileName = targetName;
-        safeSaveState();
-        renderProjectFiles();
-        renderActiveCodeEditor();
-        refreshRunnerSourceDropdown(targetName);
-        showToast(`تم حفظ ${targetName} في المشروع النشط`, 'success');
       });
 
       document.getElementById('runLiveCodeBtn').addEventListener('click', () => runLiveRunnerCode());
@@ -3152,266 +3322,6 @@ complete clean code here
     let pyodideInstance = null;
     let pyodideLoadingPromise = null;
 
-    const ENGINE_STARTERS = {
-      godot: {
-        files: [
-          {
-            name: 'project.godot',
-            content: '; Engine configuration file for Godot 4\nconfig_version=5\n\n[application]\nconfig/name="NexusGodotGame"\nrun/main_scene="res://scenes/main.tscn"\nconfig/features=PackedStringArray("4.3", "Mobile")\n'
-          },
-          {
-            name: 'scripts/player.gd',
-            content: 'extends CharacterBody3D\n\n@export var move_speed: float = 6.5\n@export var jump_velocity: float = 4.8\n\nfunc _physics_process(delta: float) -> void:\n\tif not is_on_floor():\n\t\tvelocity += get_gravity() * delta\n\tif Input.is_action_just_pressed("ui_accept") and is_on_floor():\n\t\tvelocity.y = jump_velocity\n\tvar input_dir := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")\n\tvar direction := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()\n\tif direction:\n\t\tvelocity.x = direction.x * move_speed\n\t\tvelocity.z = direction.z * move_speed\n\telse:\n\t\tvelocity.x = move_toward(velocity.x, 0, move_speed)\n\t\tvelocity.z = move_toward(velocity.z, 0, move_speed)\n\tmove_and_slide()\n'
-          }
-        ],
-        openFile: 'scripts/player.gd',
-        autoRun: false,
-        msg: 'تم إنشاء مشروع بداية Godot 4 (GDScript) في مساحة العمل!'
-      },
-      unity: {
-        files: [
-          {
-            name: 'Assets/Scripts/PlayerController.cs',
-            content: 'using UnityEngine;\n\nnamespace NexusGame {\n    [RequireComponent(typeof(CharacterController))]\n    public class PlayerController : MonoBehaviour {\n        [Header("Movement Settings")]\n        public float moveSpeed = 6.0f;\n        public float gravity = -9.81f;\n        public float jumpHeight = 1.6f;\n\n        private CharacterController _controller;\n        private Vector3 _velocity;\n\n        private void Awake() {\n            _controller = GetComponent<CharacterController>();\n        }\n\n        private void Update() {\n            bool isGrounded = _controller.isGrounded;\n            if (isGrounded && _velocity.y < 0f) {\n                _velocity.y = -2f;\n            }\n            float h = Input.GetAxis("Horizontal");\n            float v = Input.GetAxis("Vertical");\n            Vector3 move = transform.right * h + transform.forward * v;\n            _controller.Move(move * moveSpeed * Time.deltaTime);\n            if (Input.GetButtonDown("Jump") && isGrounded) {\n                _velocity.y = Mathf.Sqrt(jumpHeight * -2f * gravity);\n            }\n            _velocity.y += gravity * Time.deltaTime;\n            _controller.Move(_velocity * Time.deltaTime);\n        }\n    }\n}\n'
-          },
-          {
-            name: 'Assets/Scripts/GameManager.cs',
-            content: 'using UnityEngine;\n\nnamespace NexusGame {\n    public class GameManager : MonoBehaviour {\n        public static GameManager Instance { get; private set; }\n        public int Score { get; private set; }\n\n        private void Awake() {\n            if (Instance != null && Instance != this) { Destroy(gameObject); return; }\n            Instance = this;\n            DontDestroyOnLoad(gameObject);\n        }\n\n        public void AddScore(int points) {\n            Score += points;\n            Debug.Log($"[Nexus Unity] Score: {Score}");\n        }\n    }\n}\n'
-          }
-        ],
-        openFile: 'Assets/Scripts/PlayerController.cs',
-        autoRun: false,
-        msg: 'تم إنشاء سكربتات بداية Unity (C#) في مساحة العمل!'
-      },
-      threejs: {
-        files: [
-          {
-            name: 'scene3d.html',
-            content: `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <style>
-    html, body { margin: 0; padding: 0; overflow: hidden; background: #090d16; font-family: sans-serif; }
-    #hud { position: fixed; top: 10px; left: 10px; color: #a5f3fc; background: rgba(15,23,42,0.75); padding: 6px 12px; border-radius: 10px; font-size: 12px; border: 1px solid rgba(56,189,248,0.3); }
-  </style>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>
-</head>
-<body>
-  <div id="hud">Nexus Three.js 3D Live Engine • Drag / Click to Boost Spin</div>
-  <script>
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x090d16);
-    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.set(0, 1.4, 4.2);
-
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    document.body.appendChild(renderer.domElement);
-
-    const light1 = new THREE.PointLight(0x6366f1, 2.2, 20);
-    light1.position.set(3, 4, 4);
-    scene.add(light1);
-    const light2 = new THREE.PointLight(0x10b981, 1.8, 20);
-    light2.position.set(-4, -2, 3);
-    scene.add(light2);
-    scene.add(new THREE.AmbientLight(0xffffff, 0.35));
-
-    const knot = new THREE.Mesh(
-      new THREE.TorusKnotGeometry(0.85, 0.26, 120, 20),
-      new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.65, roughness: 0.2 })
-    );
-    scene.add(knot);
-
-    const grid = new THREE.GridHelper(12, 16, 0x4f46e5, 0x1e293b);
-    grid.position.y = -1.6;
-    scene.add(grid);
-
-    let speed = 0.012;
-    window.addEventListener('click', () => {
-      speed = speed > 0.04 ? 0.012 : speed + 0.015;
-      console.log('Three.js spin speed:', speed.toFixed(3));
-    });
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
-
-    console.log('Three.js 3D Scene initialized successfully!');
-    function animate() {
-      requestAnimationFrame(animate);
-      knot.rotation.x += speed;
-      knot.rotation.y += speed * 1.4;
-      renderer.render(scene, camera);
-    }
-    animate();
-  <\/script>
-</body>
-</html>`
-          }
-        ],
-        openFile: 'scene3d.html',
-        autoRun: true,
-        msg: 'تم إنشاء وتشغيل مشهد Three.js 3D الحي!'
-      },
-      python: {
-        files: [
-          {
-            name: 'main.py',
-            content: `import math
-
-print("=== Nexus Python 3 (Pyodide WebAssembly) ===")
-
-scores = [120, 245, 310, 480, 590]
-avg = sum(scores) / len(scores)
-print(f"Player Scores: {scores}")
-print(f"Average Score: {avg:.2f}")
-print(f"Max Score: {max(scores)}")
-
-# Simple 2D distance helper for game logic
-def distance(p1, p2):
-    return math.hypot(p2[0] - p1[0], p2[1] - p1[1])
-
-print(f"Distance (0,0) -> (3,4): {distance((0, 0), (3, 4))}")
-`
-          }
-        ],
-        openFile: 'main.py',
-        autoRun: true,
-        msg: 'تم إنشاء main.py وجاري تشغيله بمحرك Python 3!'
-      },
-      java: {
-        files: [
-          {
-            name: 'Main.java',
-            content: `public class Main {
-    public static void main(String[] args) {
-        System.out.println("Nexus AI Studio - Java JDK 21 Ready!");
-        int hp = 100;
-        int damage = 25;
-        System.out.println("Remaining HP: " + Math.max(0, hp - damage));
-    }
-}
-`
-          }
-        ],
-        openFile: 'Main.java',
-        autoRun: false,
-        msg: 'تم إنشاء Main.java في مساحة العمل!'
-      },
-      cpp: {
-        files: [
-          {
-            name: 'main.cpp',
-            content: `#include <iostream>
-#include <vector>
-#include <numeric>
-
-int main() {
-    std::cout << "Nexus AI Studio - C++20 Engine Ready!\n";
-    std::vector<int> fps = {60, 120, 90, 144};
-    double avg = std::accumulate(fps.begin(), fps.end(), 0.0) / fps.size();
-    std::cout << "Average FPS: " << avg << "\n";
-    return 0;
-}
-`
-          }
-        ],
-        openFile: 'main.cpp',
-        autoRun: false,
-        msg: 'تم إنشاء main.cpp (C++20) في مساحة العمل!'
-      }
-    };
-
-    const ENGINE_WORKFLOWS = {
-      godot: {
-        name: '.github/workflows/godot-android-apk.yml',
-        content: `name: Build Godot 4 Android APK
-on:
-  push:
-    branches: [ main ]
-  workflow_dispatch:
-jobs:
-  export-android:
-    runs-on: ubuntu-latest
-    container:
-      image: barichello/godot-ci:4.3
-    steps:
-      - uses: actions/checkout@v4
-      - name: Export Android APK
-        run: |
-          mkdir -p build/android
-          godot --headless --verbose --export-debug "Android" build/android/game-debug.apk
-      - uses: actions/upload-artifact@v4
-        with:
-          name: godot-android-apk
-          path: build/android/*.apk
-`
-      },
-      unity: {
-        name: '.github/workflows/unity-build.yml',
-        content: `name: Build Unity Project
-on:
-  workflow_dispatch:
-jobs:
-  build-android:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: game-ci/unity-builder@v4
-        env:
-          UNITY_LICENSE: \${{ secrets.UNITY_LICENSE }}
-        with:
-          targetPlatform: Android
-      - uses: actions/upload-artifact@v4
-        with:
-          name: unity-android-build
-          path: build/Android
-`
-      },
-      java: {
-        name: '.github/workflows/java-build.yml',
-        content: `name: Build & Run Java (JDK 21)
-on:
-  push:
-    branches: [ main ]
-  workflow_dispatch:
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
-      - name: Compile & Run
-        run: |
-          javac Main.java
-          java Main
-`
-      },
-      cpp: {
-        name: '.github/workflows/cpp-build.yml',
-        content: `name: Build & Run C++20
-on:
-  push:
-    branches: [ main ]
-  workflow_dispatch:
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Compile with g++20
-        run: |
-          g++ -std=c++20 -O2 main.cpp -o app
-          ./app
-`
-      }
-    };
-
     function appendRunnerLog(line) {
       const out = document.getElementById('runnerConsoleOutput');
       if (!out) return;
@@ -3419,63 +3329,13 @@ jobs:
       out.scrollTop = out.scrollHeight;
     }
 
-    function refreshRunnerSourceDropdown(selectName = null) {
-      const sel = document.getElementById('runnerSourceSelect');
-      if (!sel) return;
-      const proj = getActiveProject();
-      const prev = selectName || sel.value || '__scratch__';
-      sel.innerHTML = '<option value="__scratch__">محرر التشغيل السريع</option>' +
-        proj.files.map(f => `<option value="${escapeHtml(f.name)}">${escapeHtml(f.name)}</option>`).join('');
-      if (proj.files.some(f => f.name === prev)) sel.value = prev;
-      else sel.value = '__scratch__';
-    }
-
-    function createEngineStarter(engineKey) {
-      const tpl = ENGINE_STARTERS[engineKey];
-      if (!tpl) return;
-      const proj = getActiveProject();
-      tpl.files.forEach(item => {
-        const ex = proj.files.find(f => f.name === item.name);
-        if (ex) { proj.fileHistory[item.name] = ex.content; ex.content = item.content; }
-        else proj.files.push({ name: item.name, content: item.content });
-      });
-      state.activeFileName = tpl.openFile;
-      safeSaveState();
-      renderProjectFiles();
-      renderActiveCodeEditor();
-      refreshRunnerSourceDropdown(tpl.openFile);
-      showToast(tpl.msg, 'success');
-      if (tpl.autoRun) {
-        openFileInLiveRunner(tpl.openFile, true);
-      } else {
-        switchTab('agent');
-        const panel = document.getElementById('workspacePanel');
-        panel.classList.remove('hidden');
-        panel.classList.add('flex');
-      }
-    }
-
-    function createEngineWorkflow(engineKey) {
-      const wf = ENGINE_WORKFLOWS[engineKey];
-      if (!wf) return;
-      const proj = getActiveProject();
-      const ex = proj.files.find(f => f.name === wf.name);
-      if (ex) { proj.fileHistory[wf.name] = ex.content; ex.content = wf.content; }
-      else proj.files.push({ name: wf.name, content: wf.content });
-      state.activeFileName = wf.name;
-      safeSaveState();
-      renderProjectFiles();
-      renderActiveCodeEditor();
-      showToast(`تمت إضافة ${wf.name} إلى المشروع! يمكنك رفعه الآن إلى GitHub.`, 'success');
-    }
-
     function openFileInLiveRunner(fileName, autoExecute = false) {
       const f = getActiveProject().files.find(x => x.name === fileName);
       if (!f) return;
       const lower = f.name.toLowerCase();
-      switchTab('engines');
-      refreshRunnerSourceDropdown(f.name);
-      document.getElementById('runnerSourceSelect').value = f.name;
+      const modal = document.getElementById('inlineRunnerModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
       document.getElementById('runnerActiveLabel').textContent = f.name;
       document.getElementById('runnerCodeArea').value = f.content;
 
@@ -3488,8 +3348,9 @@ jobs:
         document.getElementById('livePreviewWrapper').classList.remove('hidden');
         if (autoExecute) runLiveRunnerCode();
       } else {
+        document.getElementById('livePreviewWrapper').classList.add('hidden');
         document.getElementById('runnerConsoleOutput').textContent =
-          `[معلومة] الملف ${f.name} يعتمد على مترجم خارجي (Godot / Unity / Java / C++).\nاستخدم زر "Workflow بناء" ثم ارفعه إلى GitHub لبنائه وتشغيله تلقائياً عبر GitHub Actions.`;
+          `[معلومة] الملف ${f.name} يعتمد على مترجم خارجي (Godot / Unity / Java / C++). اطلب من الوكيل رفعه وبناءه تلقائياً عبر GitHub Actions.`;
       }
     }
 
@@ -3607,6 +3468,7 @@ jobs:
       renderKeysList();
       renderProjectFiles();
       renderActiveCodeEditor();
+      renderCheckpointBar();
       renderTimeline(false);
       renderLiveUpdateUi();
       if (state.liveUpdate.hasUnread && state.liveUpdate.latest) showGlobalUpdateBanner(state.liveUpdate.latest);
