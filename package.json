@@ -1,0 +1,15 @@
+{
+  "name": "nexus-ai-studio",
+  "version": "2.0.0",
+  "description": "Nexus AI Studio — Multi-Key AI Runner & Autonomous Game-Dev Agent",
+  "scripts": {
+    "sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}
