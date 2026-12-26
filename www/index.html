@@ -1,0 +1,2505 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Nexus AI Studio — الوكيل المستقل وذاكرة المشاريع وربط GitHub</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: {
+              950: '#090d14',
+              900: '#0e1420',
+              850: '#131b2b',
+              800: '#182235',
+              700: '#22304a',
+              600: '#304364'
+            }
+          },
+          fontFamily: {
+            sans: ['"Segoe UI"', 'Tahoma', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['"Cascadia Code"', '"Fira Code"', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root { color-scheme: dark; }
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background-color: #090d14;
+      color: #e6ecf5;
+    }
+    body { transition: filter 0.35s ease, background-color 0.35s ease; }
+    body.eye-comfort {
+      background-color: #0f1116;
+      filter: sepia(0.14) saturate(0.92) brightness(0.96);
+    }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #0e1420; }
+    ::-webkit-scrollbar-thumb { background: #283854; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3a5078; }
+    .glass-panel {
+      background: rgba(19, 27, 43, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      backdrop-filter: blur(10px);
+    }
+    .code-editor {
+      font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+      tab-size: 2;
+      direction: ltr;
+      text-align: left;
+    }
+    .dropzone-active {
+      border-color: #6366f1 !important;
+      background: rgba(99, 102, 241, 0.14) !important;
+    }
+    @keyframes pulseSoft {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    .animate-pulse-soft { animation: pulseSoft 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+  </style>
+</head>
+<body class="h-[100dvh] w-screen flex flex-col lg:flex-row font-sans antialiased selection:bg-indigo-500/30 selection:text-indigo-200 overflow-hidden">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" class="fixed inset-0 bg-black/65 z-30 hidden lg:hidden" aria-hidden="true"></div>
+
+  <!-- Sidebar Navigation (RTL Right) -->
+  <aside id="sidebar" class="fixed lg:static inset-y-0 right-0 z-40 w-80 bg-obsidian-900 border-l border-slate-800 flex flex-col transform translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out shrink-0 h-full">
+    <!-- Brand -->
+    <div class="h-16 px-5 flex items-center justify-between border-b border-slate-800 shrink-0">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-sky-500 flex items-center justify-center shadow-lg shadow-indigo-500/25">
+          <i data-lucide="cpu" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <h1 class="text-base font-bold text-slate-100 leading-tight">Nexus AI Studio</h1>
+          <p class="text-xs text-slate-400">وكيل ذكي • ذاكرة • GitHub</p>
+        </div>
+      </div>
+      <button id="closeSidebarBtn" class="lg:hidden p-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800" aria-label="إغلاق القائمة">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <!-- Scrollable Sidebar Body -->
+    <div class="p-3.5 space-y-4 flex-1 overflow-y-auto">
+      <!-- Primary Navigation -->
+      <nav class="space-y-1.5">
+        <button data-tab="agent" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+          <i data-lucide="bot" class="w-5 h-5 shrink-0"></i>
+          <span class="flex-1 text-right">الوكيل والمحادثة</span>
+          <span id="navAgentStatusPill" class="text-xs px-2 py-0.5 rounded-md bg-indigo-500/25 text-indigo-200">جاهز</span>
+        </button>
+
+        <button data-tab="github" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-300 hover:bg-obsidian-800 hover:text-white border border-transparent">
+          <i data-lucide="git-branch" class="w-5 h-5 shrink-0"></i>
+          <span class="flex-1 text-right">GitHub والمستودعات</span>
+          <span id="navGhStatus" class="text-xs px-2 py-0.5 rounded-md bg-slate-800 text-slate-400">غير متصل</span>
+        </button>
+
+        <button data-tab="keys" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-300 hover:bg-obsidian-800 hover:text-white border border-transparent">
+          <i data-lucide="key-round" class="w-5 h-5 shrink-0"></i>
+          <span class="flex-1 text-right">خزنة المفاتيح والنماذج</span>
+          <span id="navKeyCount" class="text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-200">0</span>
+        </button>
+
+        <button data-tab="quotas" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-300 hover:bg-obsidian-800 hover:text-white border border-transparent">
+          <i data-lucide="brain-circuit" class="w-5 h-5 shrink-0"></i>
+          <span class="flex-1 text-right">الذاكرة والتوكن الحقيقي</span>
+          <span id="navIqBadge" class="text-xs px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300">Lv.1</span>
+        </button>
+
+        <button data-tab="import" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-300 hover:bg-obsidian-800 hover:text-white border border-transparent">
+          <i data-lucide="file-up" class="w-5 h-5 shrink-0"></i>
+          <span class="flex-1 text-right">استيراد ونسخ احتياطي</span>
+        </button>
+      </nav>
+
+      <!-- Saved Projects Switcher (Each saves its own conversation + files + GitHub repo) -->
+      <div class="pt-3 border-t border-slate-800 space-y-2">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-xs font-bold text-slate-400">مشاريعي المحفوظة</span>
+          <button id="newProjectBtn" class="text-xs text-indigo-300 hover:text-indigo-200 flex items-center gap-1 font-semibold">
+            <i data-lucide="folder-plus" class="w-3.5 h-3.5"></i>
+            <span>مشروع جديد</span>
+          </button>
+        </div>
+        <div id="projectsSidebarList" class="space-y-1.5 max-h-40 overflow-y-auto">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Real Pool & Live Token Summary -->
+      <div class="pt-3 border-t border-slate-800">
+        <div class="p-3.5 rounded-2xl bg-obsidian-950/90 border border-slate-800 space-y-2 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-slate-400">المفاتيح النشطة</span>
+            <span class="flex items-center gap-1.5">
+              <span id="poolStatusDot" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
+              <span id="sidebarActiveKeys" class="font-bold text-slate-200">0 / 0</span>
+            </span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-400">التوكن المستهلك اليوم</span>
+            <span id="sidebarRealDailyTokens" class="font-mono font-bold text-emerald-400">0</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-400">ذاكرة الوكيل</span>
+            <span id="sidebarMemoryCount" class="font-bold text-sky-400">0 حقيقة • 0 درس</span>
+          </div>
+          <div class="pt-2 border-t border-slate-800">
+            <label for="rotationStrategy" class="block text-xs text-slate-400 mb-1">نظام تبديل المفاتيح</label>
+            <select id="rotationStrategy" class="w-full bg-obsidian-850 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-indigo-500">
+              <option value="failover">تبديل تلقائي عند الامتلاء</option>
+              <option value="roundrobin">توزيع دوري بين المفاتيح</option>
+              <option value="pinned">المفتاح المحدد فقط</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Controls -->
+    <div class="p-3 border-t border-slate-800 shrink-0">
+      <button id="eyeComfortBtn" class="w-full flex items-center justify-between px-4 py-2.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-xs font-medium text-slate-200 transition-colors border border-slate-700/60">
+        <span class="flex items-center gap-2">
+          <i data-lucide="moon-star" class="w-4 h-4 text-amber-300"></i>
+          <span>فلتر راحة العين الليلي</span>
+        </span>
+        <span id="eyeComfortBadge" class="px-2 py-0.5 rounded-md bg-slate-700 text-slate-200 text-xs">مغلق</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content Shell -->
+  <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+    <!-- Minimal Top Bar -->
+    <header class="h-16 px-4 lg:px-6 bg-obsidian-900/95 border-b border-slate-800 backdrop-blur-md flex items-center justify-between gap-3 shrink-0 z-20">
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="openSidebarBtn" class="lg:hidden p-2 rounded-xl bg-obsidian-800 text-slate-200 hover:text-white" aria-label="فتح القائمة">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <div class="min-w-0">
+          <h2 id="pageTitle" class="text-base sm:text-lg font-bold text-slate-100 truncate">الوكيل والمحادثة</h2>
+          <p id="pageSubtitle" class="text-xs text-slate-400 truncate hidden sm:block">مشروع نشط • ذاكرة دائمة • تحكم كامل بـ GitHub</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="hidden sm:flex items-center gap-2 bg-obsidian-850 border border-slate-700 rounded-xl px-3 py-2">
+          <i data-lucide="sparkles" class="w-4 h-4 text-indigo-400 shrink-0"></i>
+          <select id="globalActiveKeySelect" class="bg-transparent text-xs font-medium text-slate-100 focus:outline-none max-w-[190px] cursor-pointer">
+            <option value="auto">أضف مفتاح API للبدء</option>
+          </select>
+        </div>
+
+        <button id="toggleWorkspaceDrawerBtn" class="px-3 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-slate-700 text-xs sm:text-sm text-slate-200 flex items-center gap-1.5" title="ملفات المشروع">
+          <i data-lucide="folder-code" class="w-4 h-4 text-indigo-400"></i>
+          <span class="hidden md:inline">الملفات</span>
+          <span id="topFilesBadge" class="text-xs px-1.5 py-0.5 rounded-md bg-slate-700 text-slate-100">0</span>
+        </button>
+
+        <button id="quickAddKeyBtn" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold transition-all shadow-md shadow-indigo-600/25">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">إضافة مفتاح</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Views Wrapper -->
+    <main class="flex-1 flex flex-col min-h-0 overflow-hidden relative">
+
+      <!-- ==================== TAB 1: UNIFIED AI CHAT, AGENT & GITHUB CONTROL ==================== -->
+      <section id="tab-agent" class="tab-view flex-1 flex flex-col xl:flex-row min-h-0 overflow-hidden">
+        <!-- Main Conversation Column (Fixed Bottom Composer Always) -->
+        <div class="flex-1 flex flex-col min-h-0 overflow-hidden">
+
+          <!-- Compact Active Project & Autopilot Strip -->
+          <div class="px-4 lg:px-6 py-2.5 bg-obsidian-900/50 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="agentLiveDot" class="w-2.5 h-2.5 rounded-full bg-indigo-400 shrink-0"></span>
+              <span id="activeProjectHeaderBadge" class="text-xs sm:text-sm font-bold text-slate-100 truncate">المشروع العام</span>
+              <span id="activeProjectRepoBadge" class="hidden text-xs font-mono px-2 py-0.5 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30 truncate max-w-[200px]" dir="ltr"></span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+              <button id="quickPushGhBtn" class="hidden px-2.5 py-1.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/40 text-indigo-200 text-xs font-semibold flex items-center gap-1" title="رفع ملفات المشروع إلى GitHub">
+                <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
+                <span>رفع لـ GitHub</span>
+              </button>
+              <button id="quickFetchApkBtn" class="hidden px-2.5 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-200 text-xs font-semibold flex items-center gap-1" title="جلب رابط APK وبناء Actions">
+                <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+                <span>رابط APK</span>
+              </button>
+              <button id="toggleAutopilotBtn" class="px-3 py-1.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-xs font-semibold flex items-center gap-1.5 transition-all">
+                <i data-lucide="moon" class="w-3.5 h-3.5"></i>
+                <span id="autopilotBtnLabel">العمل التلقائي</span>
+              </button>
+              <button id="wakeLockBtn" class="px-2.5 py-1.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-slate-700 text-xs text-slate-200 flex items-center gap-1" title="إبقاء الشاشة يقظة">
+                <i data-lucide="sun" class="w-3.5 h-3.5 text-amber-300"></i>
+                <span id="wakeLockLabel" class="hidden md:inline">إيقاظ</span>
+              </button>
+              <button id="clearAgentLogBtn" class="px-2.5 py-1.5 rounded-xl bg-obsidian-800 hover:bg-rose-950/60 border border-slate-700 text-xs text-slate-300 hover:text-rose-300">مسح المحادثة</button>
+            </div>
+          </div>
+
+          <!-- Pending Task Queue Bar -->
+          <div id="taskQueueBar" class="hidden px-4 lg:px-6 py-2.5 bg-obsidian-900/80 border-b border-slate-800 shrink-0 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+                <i data-lucide="list-checks" class="w-4 h-4"></i>
+                <span>طابور مهام الوكيل التلقائي (<span id="queueCountText">0</span>)</span>
+              </span>
+              <button id="clearQueueBtn" class="text-xs text-slate-400 hover:text-rose-400">تفريغ</button>
+            </div>
+            <div id="taskQueueItems" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- SCROLLABLE MESSAGES FEED -->
+          <div id="agentTimeline" class="flex-1 overflow-y-auto px-4 lg:px-6 py-5 space-y-4"></div>
+
+          <!-- PERMANENTLY FIXED BOTTOM COMPOSER BAR WITH VOICE INPUT -->
+          <div class="px-3 sm:px-5 py-3 bg-obsidian-900/98 border-t border-slate-800 shrink-0 z-10">
+            <div class="max-w-4xl mx-auto flex items-end gap-2 bg-obsidian-950 border border-slate-700 focus-within:border-indigo-500 rounded-2xl p-2 shadow-xl transition-colors">
+              <button id="voiceInputBtn" type="button" class="p-2.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-slate-700 text-slate-300 hover:text-white shrink-0 transition-colors" title="إملاء صوتي بالمايكروفون">
+                <i data-lucide="mic" class="w-4 h-4"></i>
+              </button>
+              <textarea id="agentPromptInput" rows="1" placeholder="تحدث مع الوكيل، اطلب فتح مستودع GitHub، اكتب سكريبت، أو اطلب رابط APK..." class="flex-1 bg-transparent px-2.5 py-2 text-sm sm:text-base text-slate-100 placeholder-slate-400 focus:outline-none resize-none max-h-36 leading-relaxed"></textarea>
+              <button id="addToQueueBtn" type="button" class="p-2.5 sm:px-3 sm:py-2.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-slate-700 text-amber-300 text-xs sm:text-sm font-semibold flex items-center gap-1.5 shrink-0 transition-colors" title="إضافة إلى طابور العمل التلقائي">
+                <i data-lucide="list-plus" class="w-4 h-4"></i>
+                <span class="hidden sm:inline">للطابور</span>
+              </button>
+              <button id="runAgentBtn" type="button" class="p-2.5 sm:px-4 sm:py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shrink-0 transition-all shadow-lg shadow-indigo-600/25">
+                <i data-lucide="send" class="w-4 h-4"></i>
+                <span class="hidden sm:inline">إرسال</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Collapsible Project Files & Code Editor Panel -->
+        <div id="workspacePanel" class="w-full xl:w-[430px] border-t xl:border-t-0 xl:border-r border-slate-800 bg-obsidian-900/60 flex-col min-h-0 shrink-0 hidden">
+          <div class="p-4 border-b border-slate-800 space-y-3 shrink-0">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-100 flex items-center gap-2">
+                <i data-lucide="files" class="w-4 h-4 text-indigo-400"></i>
+                <span>ملفات المشروع النشط</span>
+              </h3>
+              <div class="flex items-center gap-1.5">
+                <label for="uploadProjectFileInput" class="cursor-pointer px-2.5 py-1.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-xs text-slate-200 border border-slate-700 flex items-center gap-1">
+                  <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                  <span>رفع</span>
+                </label>
+                <input id="uploadProjectFileInput" type="file" multiple class="hidden" />
+                <button id="newProjectFileBtn" class="px-2.5 py-1.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 text-xs text-indigo-200 border border-indigo-500/35 flex items-center gap-1">
+                  <i data-lucide="file-plus" class="w-3.5 h-3.5"></i>
+                  <span>جديد</span>
+                </button>
+                <button id="exportProjectBtn" class="p-1.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-emerald-400 border border-slate-700" title="تصدير ملفات المشروع">
+                  <i data-lucide="download" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+            <div id="projectFileList" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
+          </div>
+
+          <div class="p-4 flex-1 flex flex-col min-h-0">
+            <div class="flex items-center justify-between gap-2 mb-2 shrink-0">
+              <div class="flex items-center gap-2 min-w-0">
+                <i data-lucide="file-code-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                <span id="activeFileName" class="text-xs sm:text-sm font-mono text-slate-100 truncate">لا يوجد ملف مفتوح</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button id="undoFileBtn" class="p-1.5 rounded-lg bg-obsidian-800 hover:bg-obsidian-700 text-amber-300" title="تراجع عن آخر تعديل">
+                  <i data-lucide="undo-2" class="w-4 h-4"></i>
+                </button>
+                <button id="pushSingleFileGhBtn" class="p-1.5 rounded-lg bg-obsidian-800 hover:bg-indigo-600/40 text-sky-300" title="رفع هذا الملف إلى GitHub">
+                  <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+                </button>
+                <button id="copyCodeBtn" class="p-1.5 rounded-lg bg-obsidian-800 hover:bg-obsidian-700 text-slate-200" title="نسخ الكود">
+                  <i data-lucide="copy" class="w-4 h-4"></i>
+                </button>
+                <button id="downloadSingleFileBtn" class="p-1.5 rounded-lg bg-obsidian-800 hover:bg-obsidian-700 text-slate-200" title="تحميل الملف">
+                  <i data-lucide="download" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+            <textarea id="codeEditorArea" spellcheck="false" placeholder="سيظهر هنا الكود الذي ينشئه الوكيل أو الملف الذي تسحبه من GitHub..." class="code-editor flex-1 w-full bg-obsidian-950 border border-slate-800 rounded-xl p-3.5 text-xs sm:text-sm text-emerald-200 leading-relaxed focus:outline-none focus:border-indigo-500 resize-none"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: GITHUB FULL REPO CONTROL & APK BUILDER ==================== -->
+      <section id="tab-github" class="tab-view hidden flex-1 overflow-y-auto p-4 lg:p-6">
+        <div class="max-w-6xl mx-auto space-y-5">
+          <!-- GitHub Token Connection Card -->
+          <div class="glass-panel rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-base sm:text-lg font-bold text-slate-100 flex items-center gap-2">
+                  <i data-lucide="git-branch" class="w-5 h-5 text-sky-400"></i>
+                  <span>ربط حساب GitHub للتحكم الكامل بالمستودعات والـ APK</span>
+                </h3>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1">أضف GitHub Personal Access Token (بصلاحية <span class="font-mono text-sky-300">repo</span> و <span class="font-mono text-sky-300">workflow</span>) ليتمكن الوكيل من قراءة وتعديل مستودعاتك وتشغيل بناء الـ APK وإرسال رابط التحميل داخل المحادثة.</p>
+              </div>
+              <span id="ghUserBadge" class="text-xs px-3 py-1.5 rounded-xl bg-obsidian-950 border border-slate-700 text-slate-300">غير متصل</span>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <input id="ghTokenInput" type="password" dir="ltr" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx أو github_pat_..." class="code-editor flex-1 bg-obsidian-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-indigo-500" />
+              <button id="saveAndConnectGhBtn" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold flex items-center justify-center gap-2 shrink-0">
+                <i data-lucide="link" class="w-4 h-4"></i>
+                <span>حفظ والاتصال بـ GitHub</span>
+              </button>
+              <button id="createGhRepoOpenBtn" class="px-4 py-2.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-slate-700 text-sm text-slate-100 flex items-center justify-center gap-2 shrink-0">
+                <i data-lucide="plus-circle" class="w-4 h-4 text-emerald-400"></i>
+                <span>مستودع جديد</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Linked Repo Actions & APK Releases / Workflows Panel -->
+          <div id="ghActiveRepoPanel" class="glass-panel rounded-2xl p-5 space-y-4 hidden">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h4 class="text-base font-bold text-slate-100 flex items-center gap-2">
+                  <i data-lucide="package" class="w-5 h-5 text-emerald-400"></i>
+                  <span>المستودع المرتبط بالمشروع: <span id="ghLinkedRepoName" class="font-mono text-sky-300" dir="ltr"></span></span>
+                </h4>
+                <p class="text-xs text-slate-400 mt-0.5">يمكنك سحب الملفات، رفع تعديلاتك، تشغيل GitHub Actions، أو جلب رابط تحميل الـ APK وإرساله للمحادثة.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="ghPullFilesBtn" class="px-3.5 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-slate-700 text-xs sm:text-sm text-slate-100 flex items-center gap-1.5">
+                  <i data-lucide="cloud-download" class="w-4 h-4 text-sky-400"></i>
+                  <span>سحب الملفات</span>
+                </button>
+                <button id="ghPushAllBtn" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs sm:text-sm text-white font-semibold flex items-center gap-1.5">
+                  <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+                  <span>Commit & Push للكل</span>
+                </button>
+                <button id="ghCheckApkBtn" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs sm:text-sm text-white font-semibold flex items-center gap-1.5">
+                  <i data-lucide="smartphone" class="w-4 h-4"></i>
+                  <span>جلب رابط APK للمحادثة</span>
+                </button>
+                <button id="ghAutoFixBuildBtn" class="px-3.5 py-2 rounded-xl bg-amber-600/25 hover:bg-amber-600/35 border border-amber-500/45 text-xs sm:text-sm text-amber-200 font-semibold flex items-center gap-1.5">
+                  <i data-lucide="wrench" class="w-4 h-4"></i>
+                  <span>فحص وإصلاح أخطاء البناء</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="ghBuildsOutput" class="space-y-2"></div>
+          </div>
+
+          <!-- All Repositories List -->
+          <div class="glass-panel rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <h4 class="text-base font-bold text-slate-100">مستودعاتك على GitHub (<span id="ghRepoCount">0</span>)</h4>
+              <div class="flex items-center gap-2">
+                <input id="ghRepoSearchInput" type="text" placeholder="ابحث باسم المستودع..." class="bg-obsidian-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-indigo-500" />
+                <button id="refreshGhReposBtn" class="px-3.5 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-slate-700 text-xs sm:text-sm text-slate-200">تحديث</button>
+              </div>
+            </div>
+            <div id="ghReposList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: API KEYS & MODELS VAULT ==================== -->
+      <section id="tab-keys" class="tab-view hidden flex-1 overflow-y-auto p-4 lg:p-6">
+        <div class="max-w-7xl mx-auto space-y-5">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="glass-panel rounded-2xl p-4">
+              <p class="text-xs sm:text-sm text-slate-400">المفاتيح المضافة</p>
+              <p id="statTotalKeys" class="text-2xl sm:text-3xl font-bold text-slate-100 mt-1">0</p>
+            </div>
+            <div class="glass-panel rounded-2xl p-4">
+              <p class="text-xs sm:text-sm text-slate-400">مفاتيح مفعّلة</p>
+              <p id="statEnabledKeys" class="text-2xl sm:text-3xl font-bold text-emerald-400 mt-1">0</p>
+            </div>
+            <div class="glass-panel rounded-2xl p-4">
+              <p class="text-xs sm:text-sm text-slate-400">المزودون المتصلون</p>
+              <p id="statProviders" class="text-2xl sm:text-3xl font-bold text-sky-400 mt-1">0</p>
+            </div>
+            <div class="glass-panel rounded-2xl p-4">
+              <p class="text-xs sm:text-sm text-slate-400">إجمالي التوكن الحقيقي</p>
+              <p id="statTotalRealTokens" class="text-2xl sm:text-3xl font-bold font-mono text-indigo-400 mt-1">0</p>
+            </div>
+          </div>
+
+          <div class="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2.5 flex-1 min-w-[220px]">
+              <div class="relative flex-1 min-w-[200px] max-w-sm">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+                <input id="keySearchInput" type="text" placeholder="ابحث باسم المفتاح أو النموذج..." class="w-full bg-obsidian-950 border border-slate-700 rounded-xl pr-10 pl-3 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-indigo-500" />
+              </div>
+              <select id="providerFilterSelect" class="bg-obsidian-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-indigo-500">
+                <option value="all">كل المزودين</option>
+                <option value="gemini">Google Gemini</option>
+                <option value="openai">OpenAI</option>
+                <option value="openrouter">OpenRouter</option>
+                <option value="groq">Groq</option>
+                <option value="deepseek">DeepSeek</option>
+                <option value="anthropic">Anthropic Claude</option>
+                <option value="mistral">Mistral AI</option>
+                <option value="xai">xAI Grok</option>
+                <option value="custom">مخصص (OpenAI Compatible)</option>
+              </select>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="goImportTabBtn" class="px-4 py-2.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-slate-700 text-sm text-slate-100 flex items-center gap-2">
+                <i data-lucide="file-up" class="w-4 h-4 text-sky-400"></i>
+                <span>استيراد من ملف</span>
+              </button>
+              <button id="openAddKeyModalBtn" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold flex items-center gap-2">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>إضافة مفتاح جديد</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="keysListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: SUPER MEMORY & REAL PER-KEY TOKENS ==================== -->
+      <section id="tab-quotas" class="tab-view hidden flex-1 overflow-y-auto p-4 lg:p-6">
+        <div class="max-w-6xl mx-auto space-y-6">
+          <!-- Long-Term Permanent Memory Facts -->
+          <div class="glass-panel rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-base sm:text-lg font-bold text-slate-100 flex items-center gap-2">
+                  <i data-lucide="database" class="w-5 h-5 text-indigo-400"></i>
+                  <span>الذاكرة الدائمة للوكيل (يتذكرك في كل مشروع ومحادثة)</span>
+                </h3>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1">أضف أي معلومة أو قاعدة تريد من الوكيل أن يتذكرها دائماً، كما يضيف الوكيل بنفسه حقائق مهمة تلقائياً أثناء العمل.</p>
+              </div>
+            </div>
+            <form id="addMemoryForm" class="flex flex-col sm:flex-row gap-2">
+              <input id="newMemoryFactInput" type="text" placeholder="مثال: لغتي المفضلة هي العربية، ومشروعي الرئيسي في مستودع my-game..." class="flex-1 bg-obsidian-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-indigo-500" />
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold shrink-0">حفظ بالذاكرة</button>
+            </form>
+            <div id="memoryFactsList" class="space-y-2"></div>
+          </div>
+
+          <!-- Real Per-Key Token Consumption -->
+          <div class="glass-panel rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-base sm:text-lg font-bold text-slate-100 flex items-center gap-2">
+                  <i data-lucide="coins" class="w-5 h-5 text-amber-400"></i>
+                  <span>استهلاك التوكن الحقيقي لكل مفتاح أضفته</span>
+                </h3>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1">أرقام حقيقية مباشرة من ردود API لكل مفتاح (يومي / أسبوعي / شهري + الرصيد الفعلي لـ OpenRouter).</p>
+              </div>
+              <button id="resetTokenCountersBtn" class="px-3.5 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-slate-700 text-xs sm:text-sm text-slate-200">تصفير العدادات</button>
+            </div>
+            <div id="perKeyTokenList" class="space-y-3"></div>
+          </div>
+
+          <!-- Self-Learning Lessons & Agent IQ -->
+          <div class="glass-panel rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-base sm:text-lg font-bold text-slate-100 flex items-center gap-2">
+                  <i data-lucide="brain-circuit" class="w-5 h-5 text-emerald-400"></i>
+                  <span>الدروس المتعلمة ومستوى ذكاء الوكيل</span>
+                </h3>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1">كل خطأ يكتشفه الوكيل ويصححه يُحفظ هنا ليرفع مستواه ولا يكرره.</p>
+              </div>
+              <div class="flex items-center gap-3 bg-obsidian-950 border border-slate-800 rounded-2xl px-4 py-2.5">
+                <div>
+                  <p class="text-xs text-slate-400">مستوى الذكاء</p>
+                  <p id="iqLevelDisplay" class="text-lg font-bold text-emerald-400">المستوى 1 • 0 XP</p>
+                </div>
+                <button id="clearLessonsBtn" class="px-3 py-1.5 rounded-lg bg-obsidian-800 hover:bg-rose-950/60 text-xs text-slate-300 hover:text-rose-300">مسح</button>
+              </div>
+            </div>
+            <div id="learnedLessonsList" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: UNIVERSAL FILE IMPORTER & FULL BACKUP ==================== -->
+      <section id="tab-import" class="tab-view hidden flex-1 overflow-y-auto p-4 lg:p-6">
+        <div class="max-w-5xl mx-auto space-y-5">
+          <!-- Full Studio Backup & Restore -->
+          <div class="glass-panel rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 border-indigo-500/30">
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-100 flex items-center gap-2">
+                <i data-lucide="shield-check" class="w-5 h-5 text-emerald-400"></i>
+                <span>نسخ احتياطي واستعادة شاملة (المشاريع + الذاكرة + المحادثات + المفاتيح)</span>
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-400 mt-1">احفظ كل شيء في ملف واحد لاسترجاع ذاكرة الوكيل ومشاريعك على أي جهاز آخر بثانية.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="exportFullBackupBtn" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold flex items-center gap-2">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span>حفظ نسخة شاملة</span>
+              </button>
+              <label for="restoreFullBackupInput" class="cursor-pointer px-4 py-2.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-slate-700 text-sm text-slate-100 flex items-center gap-2">
+                <i data-lucide="upload" class="w-4 h-4 text-sky-400"></i>
+                <span>استعادة نسخة</span>
+              </label>
+              <input id="restoreFullBackupInput" type="file" accept=".json" class="hidden" />
+            </div>
+          </div>
+
+          <!-- Any-Format API Key File Importer -->
+          <div class="glass-panel rounded-2xl p-6 space-y-5">
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-100">استيراد مفاتيح API من أي صيغة ملف</h3>
+              <p class="text-sm text-slate-400 mt-1">اسحب أي ملف (<span class="font-mono text-sky-300">.env, .json, .txt, .csv, .yaml, .ini, .md, .key</span>...) لاستخراج المفاتيح تلقائياً.</p>
+            </div>
+            <div id="keyDropzone" class="border-2 border-dashed border-slate-700 hover:border-indigo-500/70 rounded-2xl p-8 text-center transition-all bg-obsidian-950/60 cursor-pointer">
+              <div class="w-14 h-14 mx-auto rounded-2xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center mb-3">
+                <i data-lucide="upload-cloud" class="w-7 h-7 text-indigo-400"></i>
+              </div>
+              <p class="text-base font-semibold text-slate-100">اسحب الملف هنا أو اضغط لاختيار ملف من جهازك</p>
+              <p class="text-xs sm:text-sm text-slate-400 mt-1">يدعم ملفاً واحداً أو عدة ملفات معاً بأي امتداد</p>
+              <input id="anyKeyFileInput" type="file" multiple class="hidden" />
+            </div>
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <label for="rawKeyPasteArea" class="text-sm font-semibold text-slate-200">أو الصق محتوى الملف / المفاتيح مباشرة هنا:</label>
+                <button id="parsePastedKeysBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold">تحليل واستخراج المفاتيح</button>
+              </div>
+              <textarea id="rawKeyPasteArea" rows="4" dir="ltr" placeholder="GEMINI_API_KEY=AIzaSy...&#10;OPENAI_API_KEY=sk-proj-...&#10;GROQ_API_KEY=gsk_..." class="code-editor w-full bg-obsidian-950 border border-slate-700 rounded-xl p-3.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500"></textarea>
+            </div>
+          </div>
+
+          <div id="parsedKeysPanel" class="glass-panel rounded-2xl p-5 hidden space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <h4 class="text-base font-bold text-emerald-400 flex items-center gap-2">
+                <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                <span id="parsedCountLabel">تم استخراج 0 مفاتيح</span>
+              </h4>
+              <div class="flex items-center gap-2">
+                <button id="cancelParsedBtn" class="px-4 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-sm text-slate-200">إلغاء</button>
+                <button id="confirmImportKeysBtn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold flex items-center gap-1.5">
+                  <i data-lucide="save" class="w-4 h-4"></i>
+                  <span>حفظ في الخزنة</span>
+                </button>
+              </div>
+            </div>
+            <div id="parsedKeysList" class="space-y-3 max-h-96 overflow-y-auto"></div>
+          </div>
+
+          <div class="glass-panel rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h4 class="text-base font-bold text-slate-100">تصدير المفاتيح فقط</h4>
+              <p class="text-xs sm:text-sm text-slate-400 mt-0.5">احفظ مفاتيحك بصيغة JSON أو .env.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="exportKeysJsonBtn" class="px-4 py-2.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-slate-700 text-sm text-slate-100 flex items-center gap-2">
+                <i data-lucide="file-json" class="w-4 h-4 text-amber-400"></i>
+                <span>JSON</span>
+              </button>
+              <button id="exportKeysEnvBtn" class="px-4 py-2.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-slate-700 text-sm text-slate-100 flex items-center gap-2">
+                <i data-lucide="file-text" class="w-4 h-4 text-sky-400"></i>
+                <span>.env</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== MODAL: ADD / EDIT API KEY ==================== -->
+  <div id="keyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-obsidian-900 border border-slate-700 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden max-h-[92dvh] overflow-y-auto">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <h3 id="keyModalTitle" class="text-base font-bold text-slate-100">إضافة مفتاح AI جديد</h3>
+        <button id="closeKeyModalBtn" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-obsidian-800"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="keyForm" class="p-5 space-y-4">
+        <input type="hidden" id="editKeyId" value="" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="modalProvider" class="block text-xs sm:text-sm text-slate-300 mb-1.5">مزود الخدمة</label>
+            <select id="modalProvider" class="w-full bg-obsidian-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-slate-100">
+              <option value="gemini">Google Gemini</option>
+              <option value="openai">OpenAI</option>
+              <option value="openrouter">OpenRouter (نماذج متعددة)</option>
+              <option value="groq">Groq</option>
+              <option value="deepseek">DeepSeek</option>
+              <option value="anthropic">Anthropic Claude</option>
+              <option value="mistral">Mistral AI</option>
+              <option value="xai">xAI Grok</option>
+              <option value="custom">مخصص (OpenAI Compatible HTTPS)</option>
+            </select>
+          </div>
+          <div>
+            <label for="modalLabel" class="block text-xs sm:text-sm text-slate-300 mb-1.5">اسم المفتاح</label>
+            <input id="modalLabel" type="text" required placeholder="مثال: Gemini الرئيسي" class="w-full bg-obsidian-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-slate-100" />
+          </div>
+        </div>
+        <div>
+          <label for="modalApiKey" class="block text-xs sm:text-sm text-slate-300 mb-1.5">مفتاح API السري</label>
+          <input id="modalApiKey" type="password" required dir="ltr" placeholder="AIza... / sk-... / gsk_..." class="code-editor w-full bg-obsidian-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-slate-100" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="modalModelPreset" class="block text-xs sm:text-sm text-slate-300 mb-1.5">اختيار سريع للنموذج</label>
+            <select id="modalModelPreset" class="w-full bg-obsidian-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-slate-100"></select>
+          </div>
+          <div>
+            <label for="modalModelCustom" class="block text-xs sm:text-sm text-slate-300 mb-1.5">اسم النموذج الفعلي</label>
+            <input id="modalModelCustom" type="text" required dir="ltr" class="code-editor w-full bg-obsidian-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-slate-100" />
+          </div>
+        </div>
+        <div id="customEndpointWrap" class="hidden">
+          <label for="modalBaseUrl" class="block text-xs sm:text-sm text-slate-300 mb-1.5">رابط الـ Endpoint (https://)</label>
+          <input id="modalBaseUrl" type="url" dir="ltr" placeholder="https://api.example.com/v1/chat/completions" class="code-editor w-full bg-obsidian-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-slate-100" />
+        </div>
+        <div class="pt-2 border-t border-slate-800 space-y-2">
+          <p class="text-xs text-slate-400">سقف التنبيه لهذا المفتاح (اختياري):</p>
+          <div class="grid grid-cols-3 gap-2">
+            <input id="modalDailyCap" type="number" min="0" placeholder="يومي" class="bg-obsidian-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-slate-100" />
+            <input id="modalWeeklyCap" type="number" min="0" placeholder="أسبوعي" class="bg-obsidian-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-slate-100" />
+            <input id="modalMonthlyCap" type="number" min="0" placeholder="شهري" class="bg-obsidian-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-slate-100" />
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-800">
+          <button type="button" id="cancelKeyModalBtn" class="px-4 py-2.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-sm text-slate-200">إلغاء</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold">حفظ المفتاح</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: NEW PROJECT ==================== -->
+  <div id="newProjectModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-obsidian-900 border border-slate-700 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-100">إنشاء مشروع جديد محفوظ</h3>
+        <button id="closeNewProjectModalBtn" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-obsidian-800"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="newProjectForm" class="p-5 space-y-4">
+        <div>
+          <label for="newProjectNameInput" class="block text-sm text-slate-300 mb-1.5">اسم المشروع</label>
+          <input id="newProjectNameInput" type="text" required placeholder="مثال: لعبتي الجديدة أو تطبيق الأندرويد" class="w-full bg-obsidian-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-100" />
+        </div>
+        <div>
+          <label for="newProjectRepoInput" class="block text-sm text-slate-300 mb-1.5">ربط بمستودع GitHub (اختياري)</label>
+          <input id="newProjectRepoInput" type="text" dir="ltr" placeholder="username/repo-name" class="code-editor w-full bg-obsidian-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-100" />
+        </div>
+        <div class="flex items-center justify-end gap-2">
+          <button type="button" id="cancelNewProjectBtn" class="px-4 py-2.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-sm text-slate-200">إلغاء</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold">إنشاء المشروع</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CREATE GITHUB REPO ==================== -->
+  <div id="createGhRepoModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-obsidian-900 border border-slate-700 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-100">إنشاء مستودع جديد على GitHub</h3>
+        <button id="closeCreateGhRepoBtn" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-obsidian-800"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="createGhRepoForm" class="p-5 space-y-4">
+        <div>
+          <label for="ghNewRepoName" class="block text-sm text-slate-300 mb-1.5">اسم المستودع (بالإنجليزية)</label>
+          <input id="ghNewRepoName" type="text" required dir="ltr" placeholder="my-awesome-game" class="code-editor w-full bg-obsidian-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-100" />
+        </div>
+        <div>
+          <label for="ghNewRepoDesc" class="block text-sm text-slate-300 mb-1.5">الوصف (اختياري)</label>
+          <input id="ghNewRepoDesc" type="text" placeholder="وصف مختصر للمشروع" class="w-full bg-obsidian-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-100" />
+        </div>
+        <label class="flex items-center gap-2 text-sm text-slate-300 cursor-pointer">
+          <input id="ghNewRepoPrivate" type="checkbox" class="w-4 h-4 rounded border-slate-600 bg-obsidian-950 text-indigo-500" />
+          <span>مستودع خاص (Private)</span>
+        </label>
+        <div class="flex items-center justify-end gap-2">
+          <button type="button" id="cancelCreateGhRepoBtn" class="px-4 py-2.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-sm text-slate-200">إلغاء</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold">إنشاء على GitHub</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: NEW PROJECT FILE ==================== -->
+  <div id="newFileModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-obsidian-900 border border-slate-700 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-100">إنشاء ملف جديد</h3>
+        <button id="closeNewFileModalBtn" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-obsidian-800"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="newFileForm" class="p-5 space-y-4">
+        <div>
+          <label for="newFileNameInput" class="block text-sm text-slate-300 mb-1.5">اسم ومسار الملف</label>
+          <input id="newFileNameInput" type="text" required dir="ltr" placeholder="scripts/player.gd أو main.py" class="code-editor w-full bg-obsidian-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-100" />
+        </div>
+        <div class="flex items-center justify-end gap-2">
+          <button type="button" id="cancelNewFileBtn" class="px-4 py-2.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-sm text-slate-200">إلغاء</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold">إنشاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed top-20 left-5 z-50 space-y-2 max-w-sm"></div>
+
+  <script>
+    /* ==================== PROVIDERS ==================== */
+    const PROVIDERS = {
+      gemini: { name: 'Google Gemini', badge: 'bg-sky-500/15 text-sky-300 border-sky-500/35', models: ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash'], defaultModel: 'gemini-2.5-flash' },
+      openai: { name: 'OpenAI', badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35', models: ['gpt-4o', 'gpt-4o-mini', 'o3-mini'], defaultModel: 'gpt-4o-mini' },
+      openrouter: { name: 'OpenRouter', badge: 'bg-purple-500/15 text-purple-300 border-purple-500/35', models: ['google/gemini-2.5-flash', 'anthropic/claude-3.7-sonnet', 'deepseek/deepseek-r1:free', 'qwen/qwen-2.5-coder-32b-instruct', 'meta-llama/llama-3.3-70b-instruct:free'], defaultModel: 'google/gemini-2.5-flash' },
+      groq: { name: 'Groq', badge: 'bg-orange-500/15 text-orange-300 border-orange-500/35', models: ['llama-3.3-70b-versatile', 'qwen-2.5-coder-32b', 'deepseek-r1-distill-llama-70b'], defaultModel: 'llama-3.3-70b-versatile' },
+      deepseek: { name: 'DeepSeek', badge: 'bg-blue-500/15 text-blue-300 border-blue-500/35', models: ['deepseek-chat', 'deepseek-reasoner'], defaultModel: 'deepseek-chat' },
+      anthropic: { name: 'Anthropic Claude', badge: 'bg-amber-500/15 text-amber-300 border-amber-500/35', models: ['claude-3-7-sonnet-20250219', 'claude-3-5-haiku-20241022'], defaultModel: 'claude-3-7-sonnet-20250219' },
+      mistral: { name: 'Mistral AI', badge: 'bg-rose-500/15 text-rose-300 border-rose-500/35', models: ['codestral-latest', 'mistral-large-latest', 'mistral-small-latest'], defaultModel: 'codestral-latest' },
+      xai: { name: 'xAI Grok', badge: 'bg-slate-500/20 text-slate-200 border-slate-500/40', models: ['grok-2-latest', 'grok-beta'], defaultModel: 'grok-2-latest' },
+      custom: { name: 'Custom HTTPS', badge: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/35', models: ['custom-model'], defaultModel: 'custom-model' }
+    };
+
+    /* ==================== STATE ==================== */
+    const STORAGE_KEY = 'nexus_ai_studio_v4_github';
+    const state = {
+      activeTab: 'agent',
+      eyeComfort: false,
+      rotationStrategy: 'failover',
+      selectedKeyId: 'auto',
+      roundRobinIndex: 0,
+      autopilotActive: false,
+      autopilotBusy: false,
+      autopilotTimer: null,
+      wakeLockObj: null,
+      speechRec: null,
+      isRecordingVoice: false,
+      taskQueue: [],
+      agentXp: 0,
+      memoryFacts: [],
+      learnedLessons: [],
+      keys: [],
+      github: {
+        token: '',
+        username: '',
+        repos: []
+      },
+      projects: [],
+      activeProjectId: null,
+      activeFileName: null,
+      stagedImportKeys: [],
+      revealedKeys: new Set()
+    };
+
+    function getActiveProject() {
+      let proj = state.projects.find(p => p.id === state.activeProjectId);
+      if (!proj) {
+        proj = {
+          id: uid(),
+          name: 'المشروع العام',
+          repoFullName: '',
+          branch: 'main',
+          files: [],
+          fileHistory: {},
+          conversation: []
+        };
+        state.projects.push(proj);
+        state.activeProjectId = proj.id;
+      }
+      if (!proj.fileHistory) proj.fileHistory = {};
+      return proj;
+    }
+
+    function getPeriodKeys() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      const startOfYear = new Date(y, 0, 1);
+      const weekNum = Math.ceil((((now - startOfYear) / 86400000) + startOfYear.getDay() + 1) / 7);
+      return { dayKey: `${y}-${m}-${d}`, weekKey: `${y}-W${weekNum}`, monthKey: `${y}-${m}` };
+    }
+
+    function ensureKeyUsageStruct(keyObj) {
+      const { dayKey, weekKey, monthKey } = getPeriodKeys();
+      if (!keyObj.usage) {
+        keyObj.usage = { daily: 0, weekly: 0, monthly: 0, total: 0, inputTotal: 0, outputTotal: 0, requests: 0, dayKey, weekKey, monthKey, dailyCap: 0, weeklyCap: 0, monthlyCap: 0, liveBalanceText: '' };
+      }
+      if (keyObj.usage.dayKey !== dayKey) { keyObj.usage.daily = 0; keyObj.usage.dayKey = dayKey; }
+      if (keyObj.usage.weekKey !== weekKey) { keyObj.usage.weekly = 0; keyObj.usage.weekKey = weekKey; }
+      if (keyObj.usage.monthKey !== monthKey) { keyObj.usage.monthly = 0; keyObj.usage.monthKey = monthKey; }
+    }
+
+    function recordRealKeyUsage(keyObj, usageObj) {
+      ensureKeyUsageStruct(keyObj);
+      const total = Math.max(0, Number(usageObj?.totalTokens) || 0);
+      const inp = Math.max(0, Number(usageObj?.promptTokens) || 0);
+      const out = Math.max(0, Number(usageObj?.completionTokens) || 0);
+      keyObj.usage.daily += total;
+      keyObj.usage.weekly += total;
+      keyObj.usage.monthly += total;
+      keyObj.usage.total += total;
+      keyObj.usage.inputTotal += inp;
+      keyObj.usage.outputTotal += out;
+      keyObj.usage.requests += 1;
+      if (keyObj.usage.dailyCap > 0 && keyObj.usage.daily >= keyObj.usage.dailyCap) {
+        showToast(`تنبيه: المفتاح "${keyObj.label}" وصل للسقف اليومي`, 'warning');
+      }
+      safeSaveState();
+    }
+
+    function safeLoadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('nexus_ai_studio_v3_real') || localStorage.getItem('nexus_ai_studio_v2');
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (Array.isArray(p.keys)) state.keys = p.keys;
+          if (p.rotationStrategy) state.rotationStrategy = p.rotationStrategy;
+          if (typeof p.eyeComfort === 'boolean') state.eyeComfort = p.eyeComfort;
+          if (typeof p.agentXp === 'number') state.agentXp = p.agentXp;
+          if (Array.isArray(p.memoryFacts)) state.memoryFacts = p.memoryFacts;
+          if (Array.isArray(p.learnedLessons)) state.learnedLessons = p.learnedLessons;
+          if (Array.isArray(p.taskQueue)) state.taskQueue = p.taskQueue;
+          if (p.github) Object.assign(state.github, p.github);
+          if (Array.isArray(p.projects) && p.projects.length) {
+            state.projects = p.projects;
+            state.activeProjectId = p.activeProjectId || p.projects[0].id;
+          } else if (Array.isArray(p.files) && p.files.length) {
+            const migrated = { id: uid(), name: 'المشروع العام', repoFullName: '', branch: 'main', files: p.files, fileHistory: {}, conversation: [] };
+            state.projects = [migrated];
+            state.activeProjectId = migrated.id;
+          }
+        }
+      } catch (err) { /* Continue in memory */ }
+      state.keys.forEach(ensureKeyUsageStruct);
+      const proj = getActiveProject();
+      state.activeFileName = proj.files[0]?.name || null;
+    }
+
+    function safeSaveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          keys: state.keys,
+          rotationStrategy: state.rotationStrategy,
+          eyeComfort: state.eyeComfort,
+          agentXp: state.agentXp,
+          memoryFacts: state.memoryFacts,
+          learnedLessons: state.learnedLessons,
+          taskQueue: state.taskQueue,
+          github: { token: state.github.token, username: state.github.username, repos: state.github.repos.slice(0, 100) },
+          projects: state.projects,
+          activeProjectId: state.activeProjectId
+        }));
+      } catch (err) { /* Ignore storage quota */ }
+    }
+
+    /* ==================== UTILITIES ==================== */
+    function uid() { return 'id_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); }
+    function fmtNum(n) { return Number(n || 0).toLocaleString('en-US'); }
+    function maskApiKey(k) { return !k ? '' : (k.length <= 10 ? '•'.repeat(k.length) : k.slice(0, 6) + '••••••••' + k.slice(-4)); }
+    function escapeHtml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function utf8ToBase64(str) { return btoa(unescape(encodeURIComponent(str))); }
+    function base64ToUtf8(b64) { return decodeURIComponent(escape(atob(b64.replace(/\s/g, '')))); }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        success: 'bg-emerald-950/95 border-emerald-500/45 text-emerald-100',
+        error: 'bg-rose-950/95 border-rose-500/45 text-rose-100',
+        warning: 'bg-amber-950/95 border-amber-500/45 text-amber-100',
+        info: 'bg-obsidian-800/95 border-indigo-500/45 text-slate-100'
+      };
+      const toast = document.createElement('div');
+      toast.className = `px-4 py-3 rounded-xl border text-xs sm:text-sm font-medium shadow-xl backdrop-blur-md transition-all ${colors[type] || colors.info}`;
+      toast.textContent = msg;
+      container.appendChild(toast);
+      setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3800);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('تم النسخ بنجاح', 'success')).catch(() => fallbackCopy(text));
+      } else fallbackCopy(text);
+    }
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast('تم النسخ بنجاح', 'success'); }
+      catch (e) { showToast('تعذر النسخ', 'warning'); }
+      ta.remove();
+    }
+    function downloadFile(filename, content, mime = 'text/plain;charset=utf-8') {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function computeLineDiffStats(oldText, newText) {
+      const oldLines = new Set(String(oldText || '').split('\n'));
+      const newLines = new Set(String(newText || '').split('\n'));
+      let added = 0, removed = 0;
+      newLines.forEach(l => { if (!oldLines.has(l)) added++; });
+      oldLines.forEach(l => { if (!newLines.has(l)) removed++; });
+      return { added, removed };
+    }
+
+    /* ==================== GITHUB FULL CONTROL API ==================== */
+    async function ghFetch(path, options = {}) {
+      if (!state.github.token) throw new Error('لم يتم ربط رمز GitHub Token بعد. أضفه من تبويب GitHub والمستودعات.');
+      const url = path.startsWith('https://') ? path : `https://api.github.com${path}`;
+      const res = await fetch(url, {
+        ...options,
+        headers: {
+          'Accept': 'application/vnd.github+json',
+          'Authorization': `Bearer ${state.github.token}`,
+          'Content-Type': 'application/json',
+          ...(options.headers || {})
+        }
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.message || `GitHub HTTP ${res.status}`);
+      return data;
+    }
+
+    async function connectGithubAndFetchRepos() {
+      const user = await ghFetch('/user');
+      state.github.username = user.login || '';
+      const repos = await ghFetch('/user/repos?sort=updated&per_page=100');
+      state.github.repos = Array.isArray(repos) ? repos.map(r => ({
+        full_name: r.full_name,
+        name: r.name,
+        private: !!r.private,
+        default_branch: r.default_branch || 'main',
+        description: r.description || '',
+        html_url: r.html_url
+      })) : [];
+      safeSaveState();
+      renderGithubUi();
+      return user;
+    }
+
+    async function ghPullRepoFiles(repoFullName, branch = 'main', limit = 18) {
+      const proj = getActiveProject();
+      const tree = await ghFetch(`/repos/${repoFullName}/git/trees/${encodeURIComponent(branch)}?recursive=1`);
+      const textExts = /\.(gd|luau|lua|cs|cpp|h|hpp|py|js|ts|jsx|tsx|html|css|json|yml|yaml|md|txt|tscn|tres|cfg|xml|gradle|kt|java|sh|bat)$/i;
+      const blobs = (tree.tree || []).filter(t => t.type === 'blob' && textExts.test(t.path) && (t.size || 0) < 120000).slice(0, limit);
+      let loaded = 0;
+      for (const b of blobs) {
+        try {
+          const fData = await ghFetch(`/repos/${repoFullName}/contents/${b.path}?ref=${encodeURIComponent(branch)}`);
+          if (fData.content) {
+            const decoded = base64ToUtf8(fData.content);
+            const ex = proj.files.find(f => f.name === b.path);
+            if (ex) ex.content = decoded;
+            else proj.files.push({ name: b.path, content: decoded });
+            loaded++;
+          }
+        } catch (e) { /* Skip unreadable file */ }
+      }
+      if (proj.files.length && !state.activeFileName) state.activeFileName = proj.files[0].name;
+      safeSaveState();
+      renderProjectFiles();
+      renderActiveCodeEditor();
+      return loaded;
+    }
+
+    async function ghPushFile(repoFullName, filePath, content, commitMessage = 'Update via Nexus AI Studio', branch = 'main') {
+      let sha = undefined;
+      try {
+        const existing = await ghFetch(`/repos/${repoFullName}/contents/${filePath}?ref=${encodeURIComponent(branch)}`);
+        if (existing && existing.sha) sha = existing.sha;
+      } catch (e) { /* New file */ }
+      return await ghFetch(`/repos/${repoFullName}/contents/${filePath}`, {
+        method: 'PUT',
+        body: JSON.stringify({
+          message: commitMessage,
+          content: utf8ToBase64(content),
+          branch,
+          ...(sha ? { sha } : {})
+        })
+      });
+    }
+
+    async function ghFetchApkAndBuilds(repoFullName) {
+      const links = [];
+      let failedRunSummary = null;
+
+      // 1. Check latest GitHub Releases for direct .apk assets
+      try {
+        const releases = await ghFetch(`/repos/${repoFullName}/releases?per_page=5`);
+        if (Array.isArray(releases)) {
+          releases.forEach(rel => {
+            (rel.assets || []).forEach(asset => {
+              if (/\.apk$/i.test(asset.name)) {
+                links.push({
+                  label: `APK مباشر (${rel.tag_name || rel.name}): ${asset.name}`,
+                  url: asset.browser_download_url,
+                  type: 'apk'
+                });
+              }
+            });
+          });
+        }
+      } catch (e) { /* No releases */ }
+
+      // 2. Check GitHub Actions Runs & Artifacts
+      let runs = [];
+      try {
+        const runData = await ghFetch(`/repos/${repoFullName}/actions/runs?per_page=6`);
+        runs = runData.workflow_runs || [];
+        for (const run of runs.slice(0, 3)) {
+          if (run.conclusion === 'failure' && !failedRunSummary) {
+            failedRunSummary = { id: run.id, name: run.name, html_url: run.html_url };
+          }
+          if (run.conclusion === 'success') {
+            try {
+              const arts = await ghFetch(`/repos/${repoFullName}/actions/runs/${run.id}/artifacts`);
+              (arts.artifacts || []).forEach(a => {
+                if (/apk|android|build/i.test(a.name)) {
+                  links.push({
+                    label: `Artifact (${run.name}): ${a.name}`,
+                    url: `https://github.com/${repoFullName}/actions/runs/${run.id}`,
+                    type: 'artifact'
+                  });
+                }
+              });
+            } catch (e) {}
+          }
+        }
+      } catch (e) { /* No actions */ }
+
+      return { links, runs, failedRunSummary };
+    }
+
+    async function ghGetFailedBuildDetails(repoFullName, runId) {
+      const jobsData = await ghFetch(`/repos/${repoFullName}/actions/runs/${runId}/jobs`);
+      const failedJobs = (jobsData.jobs || []).filter(j => j.conclusion === 'failure');
+      if (!failedJobs.length) return 'لم يتم العثور على خطوات فاشلة مسجلة.';
+      return failedJobs.map(j => {
+        const badSteps = (j.steps || []).filter(s => s.conclusion === 'failure').map(s => `- ${s.name}`).join('\n');
+        return `Job: ${j.name}\nFailed steps:\n${badSteps || 'Unknown step'}`;
+      }).join('\n\n');
+    }
+
+    /* ==================== UNIVERSAL FILE KEY PARSER ==================== */
+    function detectProviderFromKeyAndName(keyStr, hintName = '') {
+      const k = keyStr.trim();
+      const h = (hintName || '').toLowerCase();
+      if (k.startsWith('AIza')) return 'gemini';
+      if (k.startsWith('sk-ant-')) return 'anthropic';
+      if (k.startsWith('sk-or-')) return 'openrouter';
+      if (k.startsWith('gsk_')) return 'groq';
+      if (k.startsWith('xai-')) return 'xai';
+      if (h.includes('gemini') || h.includes('google')) return 'gemini';
+      if (h.includes('openrouter')) return 'openrouter';
+      if (h.includes('groq')) return 'groq';
+      if (h.includes('deepseek')) return 'deepseek';
+      if (h.includes('anthropic') || h.includes('claude')) return 'anthropic';
+      if (h.includes('mistral')) return 'mistral';
+      if (h.includes('xai') || h.includes('grok')) return 'xai';
+      if (k.startsWith('sk-proj-') || k.startsWith('sk-') || h.includes('openai')) return 'openai';
+      return 'custom';
+    }
+
+    function parseAnyFormatKeys(rawText, fileName = 'نص ملصوق') {
+      const found = [];
+      const seenKeys = new Set();
+      const addCandidate = (apiKey, hintLabel = '', hintProvider = '', hintModel = '', baseUrl = '') => {
+        const cleanKey = String(apiKey || '').trim().replace(/^["'`]+|["'`,;]+$/g, '');
+        if (cleanKey.length < 12 || /\s/.test(cleanKey) || seenKeys.has(cleanKey)) return;
+        seenKeys.add(cleanKey);
+        const provider = PROVIDERS[hintProvider] ? hintProvider : detectProviderFromKeyAndName(cleanKey, hintLabel);
+        const model = hintModel && String(hintModel).trim() ? String(hintModel).trim() : PROVIDERS[provider].defaultModel;
+        const label = hintLabel && String(hintLabel).trim() ? String(hintLabel).trim() : `${PROVIDERS[provider].name} (${fileName.split('.')[0]})`;
+        found.push({ tempId: uid(), selected: true, provider, model, label, apiKey: cleanKey, baseUrl: baseUrl || '', isDuplicate: state.keys.some(e => e.apiKey === cleanKey) });
+      };
+      try {
+        const parsed = JSON.parse(rawText);
+        const walk = (obj, pk = '') => {
+          if (Array.isArray(obj)) obj.forEach((it, i) => typeof it === 'string' ? addCandidate(it, `${pk || 'Key'} ${i + 1}`) : (it && typeof it === 'object' ? (typeof (it.apiKey || it.api_key || it.key) === 'string' ? addCandidate(it.apiKey || it.api_key || it.key, it.label || it.name || pk, it.provider, it.model, it.baseUrl) : walk(it, pk)) : null));
+          else if (obj && typeof obj === 'object') {
+            if (typeof (obj.apiKey || obj.api_key || obj.key) === 'string') addCandidate(obj.apiKey || obj.api_key || obj.key, obj.label || obj.name || pk, obj.provider, obj.model, obj.baseUrl);
+            for (const [k, v] of Object.entries(obj)) {
+              if (typeof v === 'string' && v.length >= 16 && !v.startsWith('http') && (/key|token|secret|api|gemini|openai|groq|claude|deepseek|mistral|openrouter|xai/i.test(k) || /^(AIza|sk-|gsk_|xai-)/.test(v))) addCandidate(v, k);
+              else if (v && typeof v === 'object') walk(v, k);
+            }
+          }
+        };
+        walk(parsed);
+      } catch (e) {}
+      for (const rawLine of rawText.split(/\r?\n/)) {
+        const line = rawLine.trim();
+        if (!line || line.startsWith('#') || line.startsWith('//')) continue;
+        const kv = line.match(/^(?:export\s+)?([A-Za-z0-9_.\-\s]{2,40})\s*[:=]\s*["']?([^\s"']{12,})["']?/);
+        if (kv && !kv[2].startsWith('http') && (/key|token|secret|api|gemini|openai|groq|claude|deepseek|mistral|openrouter|xai/i.test(kv[1]) || /^(AIza|sk-|gsk_|xai-)/.test(kv[2]))) { addCandidate(kv[2], kv[1].trim()); continue; }
+        const toks = line.match(/(?:AIza[0-9A-Za-z\-_]{20,}|sk-ant-[0-9A-Za-z\-_]{20,}|sk-or-v1-[0-9A-Za-z\-_]{20,}|sk-proj-[0-9A-Za-z\-_]{20,}|sk-[0-9A-Za-z\-_]{20,}|gsk_[0-9A-Za-z\-_]{20,}|xai-[0-9A-Za-z\-_]{20,})/g);
+        if (toks) { toks.forEach(t => addCandidate(t)); continue; }
+        if (/^[A-Za-z0-9_\-]{20,160}$/.test(line)) addCandidate(line, fileName);
+      }
+      return found;
+    }
+
+    /* ==================== LIVE AI API CLIENT ==================== */
+    async function fetchOpenRouterLiveBalance(keyObj) {
+      if (keyObj.provider !== 'openrouter') return;
+      try {
+        const res = await fetch('https://openrouter.ai/api/v1/auth/key', { headers: { 'Authorization': `Bearer ${keyObj.apiKey}` } });
+        if (!res.ok) return;
+        const d = (await res.json())?.data;
+        if (d) {
+          const used = typeof d.usage === 'number' ? `$${d.usage.toFixed(4)}` : '';
+          const limit = typeof d.limit === 'number' ? ` / حد $${d.limit.toFixed(2)}` : ' (غير محدود)';
+          keyObj.usage.liveBalanceText = `رصيد OpenRouter: مستهلك ${used}${limit}`;
+          safeSaveState();
+        }
+      } catch (e) {}
+    }
+
+    async function invokeProviderAPI(keyObj, messages, options = {}) {
+      const temperature = options.temperature ?? 0.55;
+      const maxTokens = options.maxTokens ?? 3200;
+
+      if (keyObj.provider === 'gemini') {
+        const model = encodeURIComponent(keyObj.model || 'gemini-2.5-flash');
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(keyObj.apiKey)}`;
+        const sysMsg = messages.find(m => m.role === 'system');
+        const contents = messages.filter(m => m.role !== 'system').map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] }));
+        const body = { contents, generationConfig: { temperature, maxOutputTokens: maxTokens } };
+        if (sysMsg) body.systemInstruction = { parts: [{ text: sysMsg.content }] };
+        const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) { const err = new Error(data?.error?.message || `HTTP ${res.status}`); err.status = res.status; throw err; }
+        const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+        const meta = data?.usageMetadata || {};
+        return { text, usage: { promptTokens: meta.promptTokenCount || 0, completionTokens: meta.candidatesTokenCount || 0, totalTokens: meta.totalTokenCount || ((meta.promptTokenCount || 0) + (meta.candidatesTokenCount || 0)) } };
+      }
+
+      if (keyObj.provider === 'anthropic') {
+        const sysMsg = messages.find(m => m.role === 'system');
+        const res = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-api-key': keyObj.apiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+          body: JSON.stringify({ model: keyObj.model || 'claude-3-7-sonnet-20250219', max_tokens: maxTokens, temperature, system: sysMsg ? sysMsg.content : undefined, messages: messages.filter(m => m.role !== 'system').map(m => ({ role: m.role, content: m.content })) })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) { const err = new Error(data?.error?.message || `HTTP ${res.status}`); err.status = res.status; throw err; }
+        const text = (data?.content || []).map(c => c.text || '').join('');
+        const inp = data?.usage?.input_tokens || 0, out = data?.usage?.output_tokens || 0;
+        return { text, usage: { promptTokens: inp, completionTokens: out, totalTokens: inp + out } };
+      }
+
+      const endpointMap = {
+        openai: 'https://api.openai.com/v1/chat/completions',
+        openrouter: 'https://openrouter.ai/api/v1/chat/completions',
+        groq: 'https://api.groq.com/openai/v1/chat/completions',
+        deepseek: 'https://api.deepseek.com/chat/completions',
+        mistral: 'https://api.mistral.ai/v1/chat/completions',
+        xai: 'https://api.x.ai/v1/chat/completions',
+        custom: keyObj.baseUrl
+      };
+      const url = endpointMap[keyObj.provider];
+      if (!url || !url.startsWith('https://')) throw new Error('رابط الـ Endpoint يجب أن يبدأ بـ https://');
+      const headers = { 'Content-Type': 'application/json', 'Authorization': `Bearer ${keyObj.apiKey}` };
+      if (keyObj.provider === 'openrouter') headers['X-Title'] = 'Nexus AI Studio';
+      const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify({ model: keyObj.model, messages, temperature, max_tokens: maxTokens }) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) { const err = new Error(data?.error?.message || `HTTP ${res.status}`); err.status = res.status; throw err; }
+      const text = data?.choices?.[0]?.message?.content || '';
+      const u = data?.usage || {};
+      return { text, usage: { promptTokens: u.prompt_tokens || 0, completionTokens: u.completion_tokens || 0, totalTokens: u.total_tokens || ((u.prompt_tokens || 0) + (u.completion_tokens || 0)) } };
+    }
+
+    async function executeWithKeyPool(messages, preferredKeyId = 'auto', options = {}) {
+      const enabledKeys = state.keys.filter(k => k.enabled);
+      if (!enabledKeys.length) throw new Error('لم تضف أي مفتاح API مفعّل بعد. اضغط "إضافة مفتاح" بالأعلى للبدء.');
+
+      let queue = [];
+      if (preferredKeyId !== 'auto') {
+        const pinned = enabledKeys.find(k => k.id === preferredKeyId);
+        if (pinned) queue = state.rotationStrategy === 'pinned' ? [pinned] : [pinned, ...enabledKeys.filter(k => k.id !== pinned.id)];
+      }
+      if (!queue.length) {
+        if (state.rotationStrategy === 'roundrobin') {
+          const s = state.roundRobinIndex % enabledKeys.length;
+          state.roundRobinIndex = (state.roundRobinIndex + 1) % enabledKeys.length;
+          queue = [...enabledKeys.slice(s), ...enabledKeys.slice(0, s)];
+        } else queue = [...enabledKeys];
+      }
+
+      let lastErr = null;
+      for (const keyObj of queue) {
+        const t0 = performance.now();
+        try {
+          const result = await invokeProviderAPI(keyObj, messages, options);
+          const ms = Math.round(performance.now() - t0);
+          keyObj.status = 'valid'; keyObj.lastLatency = ms; keyObj.lastError = '';
+          recordRealKeyUsage(keyObj, result.usage);
+          renderStatsAndSelectors(); renderQuotasAndIq(); renderKeysList();
+          return { ...result, usedKey: keyObj, latencyMs: ms };
+        } catch (err) {
+          lastErr = err;
+          keyObj.status = err.status === 429 ? 'rate_limited' : 'error';
+          keyObj.lastError = err.message;
+          safeSaveState(); renderKeysList();
+          if (state.rotationStrategy === 'pinned') break;
+        }
+      }
+      throw new Error(`فشل الاتصال بالمفاتيح: ${lastErr ? lastErr.message : 'خطأ غير معروف'}`);
+    }
+
+    /* ==================== AGENT + MEMORY + GITHUB COMMAND EXECUTION ==================== */
+    function buildUnifiedSystemPrompt() {
+      const proj = getActiveProject();
+      const memBlock = state.memoryFacts.length
+        ? '\nPermanent User Memory Facts:\n' + state.memoryFacts.map((m, i) => `${i + 1}. ${m.text}`).join('\n')
+        : '';
+      const lessonBlock = state.learnedLessons.length
+        ? '\nLearned Engineering Lessons:\n' + state.learnedLessons.slice(0, 10).map((l, i) => `${i + 1}. ${l.fixRule}`).join('\n')
+        : '';
+      const ghBlock = state.github.token
+        ? `\nGitHub Connected as @${state.github.username || 'user'}. Available repos: ${state.github.repos.slice(0, 20).map(r => r.full_name).join(', ') || 'none loaded'}. Active Project Linked Repo: ${proj.repoFullName || 'none'}.`
+        : '\nGitHub: Not connected yet.';
+      const filesBlock = proj.files.length
+        ? '\nActive Project Workspace Files:\n' + proj.files.slice(0, 12).map(f => `--- FILE: ${f.name} ---\n${f.content.slice(0, 4500)}`).join('\n\n')
+        : '\nActive Project Workspace Files: (empty).';
+
+      return `You are Nexus, the user's personal autonomous AI secretary, developer, and GitHub agent.
+- Reply naturally in the user's language (Arabic if they write in Arabic). If they chat normally, respond warmly and directly.
+- You have FULL REAL TOOLS via special tags you can include anywhere in your reply:
+  1. Create or update a workspace file:
+<<<FILE:path/to/file.ext>>>
+complete clean code here
+<<<END_FILE>>>
+  2. Save an enduring fact to long-term memory:
+<<<MEMORY:concise fact to remember forever>>>
+  3. Record a coding/debugging lesson:
+<<<LESSON:concise lesson learned>>>
+  4. Control GitHub directly when asked:
+     - Switch/open a GitHub repo & pull its files: <<<GITHUB:OPEN_REPO:owner/repo_or_name>>>
+     - Commit & push all workspace files to linked repo: <<<GITHUB:PUSH_ALL:commit message>>>
+     - Fetch latest APK download links / Actions artifacts into chat: <<<GITHUB:GET_APK>>>
+     - Inspect latest failed GitHub Actions build: <<<GITHUB:FIX_BUILD>>>
+- You can also write normal markdown fenced code blocks (\`\`\`lang ... \`\`\`) for copy-paste scripts.${memBlock}${lessonBlock}${ghBlock}${filesBlock}`;
+    }
+
+    function parseAgentDirectives(rawText) {
+      const files = [], memories = [], lessons = [], ghCmds = [];
+      const fileRe = /<<<FILE:([^\n>]+)>>>\s*\n([\s\S]*?)<<<END_FILE>>>/g;
+      let m;
+      while ((m = fileRe.exec(rawText)) !== null) files.push({ file: m[1].trim(), content: m[2].replace(/\n$/, '') });
+
+      const memRe = /<<<MEMORY:([\s\S]*?)>>>/g;
+      while ((m = memRe.exec(rawText)) !== null) if (m[1].trim()) memories.push(m[1].trim());
+
+      const lesRe = /<<<LESSON:([\s\S]*?)>>>/g;
+      while ((m = lesRe.exec(rawText)) !== null) if (m[1].trim()) lessons.push(m[1].trim());
+
+      const ghRe = /<<<GITHUB:([A-Z_]+)(?::([^\n>]*))?>>>/g;
+      while ((m = ghRe.exec(rawText)) !== null) ghCmds.push({ cmd: m[1].trim(), arg: (m[2] || '').trim() });
+
+      const cleanText = rawText.replace(fileRe, '').replace(memRe, '').replace(lesRe, '').replace(ghRe, '').trim();
+      return { cleanText, files, memories, lessons, ghCmds };
+    }
+
+    function staticVerifyCode(act) {
+      const issues = [];
+      const code = String(act.content || '');
+      if (code.trim().length < 6) issues.push('الملف فارغ.');
+      if (act.file.endsWith('.json')) {
+        try { JSON.parse(code); } catch (e) { issues.push(`خطأ JSON: ${e.message}`); }
+      } else {
+        const o1 = (code.match(/\{/g) || []).length, c1 = (code.match(/\}/g) || []).length;
+        if (o1 !== c1) issues.push(`أقواس { } غير متطابقة (${o1}/${c1})`);
+        const o2 = (code.match(/\(/g) || []).length, c2 = (code.match(/\)/g) || []).length;
+        if (o2 !== c2) issues.push(`أقواس ( ) غير متطابقة (${o2}/${c2})`);
+      }
+      return issues;
+    }
+
+    function applyFilesWithHistory(fileActs) {
+      const proj = getActiveProject();
+      const diffs = [];
+      fileActs.forEach(act => {
+        const existing = proj.files.find(f => f.name === act.file);
+        if (existing) {
+          proj.fileHistory[act.file] = existing.content;
+          const d = computeLineDiffStats(existing.content, act.content);
+          existing.content = act.content;
+          diffs.push({ file: act.file, ...d, canUndo: true });
+        } else {
+          proj.files.push({ name: act.file, content: act.content });
+          diffs.push({ file: act.file, added: act.content.split('\n').length, removed: 0, canUndo: false });
+        }
+        state.activeFileName = act.file;
+      });
+      safeSaveState();
+      renderProjectFiles();
+      renderActiveCodeEditor();
+      return diffs;
+    }
+
+    async function executeGithubDirectives(ghCmds, msgObj) {
+      const proj = getActiveProject();
+      for (const c of ghCmds) {
+        try {
+          if (c.cmd === 'OPEN_REPO' && c.arg) {
+            let full = c.arg;
+            if (!full.includes('/')) {
+              const found = state.github.repos.find(r => r.name.toLowerCase() === c.arg.toLowerCase() || r.full_name.toLowerCase().includes(c.arg.toLowerCase()));
+              full = found ? found.full_name : (state.github.username ? `${state.github.username}/${c.arg}` : c.arg);
+            }
+            const repoObj = state.github.repos.find(r => r.full_name.toLowerCase() === full.toLowerCase());
+            proj.repoFullName = full;
+            proj.branch = repoObj?.default_branch || 'main';
+            const count = await ghPullRepoFiles(proj.repoFullName, proj.branch);
+            msgObj.ghNotes.push(`تم ربط المستودع ${proj.repoFullName} وسحب ${count} ملف إلى مساحة العمل.`);
+            renderProjectsSidebar();
+            renderGithubUi();
+          } else if (c.cmd === 'PUSH_ALL') {
+            if (!proj.repoFullName) throw new Error('لا يوجد مستودع مرتبط بهذا المشروع بعد.');
+            let pushed = 0;
+            for (const f of proj.files) {
+              await ghPushFile(proj.repoFullName, f.name, f.content, c.arg || 'Update by Nexus AI Agent', proj.branch || 'main');
+              pushed++;
+            }
+            msgObj.ghNotes.push(`تم رفع ${pushed} ملف إلى المستودع ${proj.repoFullName} بنجاح (Commit & Push).`);
+          } else if (c.cmd === 'GET_APK') {
+            if (!proj.repoFullName) throw new Error('اربط مستودع GitHub أولاً لجلب رابط الـ APK.');
+            const info = await ghFetchApkAndBuilds(proj.repoFullName);
+            if (info.links.length) {
+              msgObj.apkLinks.push(...info.links);
+              msgObj.ghNotes.push(`تم العثور على ${info.links.length} رابط تحميل APK / بناء جاهز.`);
+            } else {
+              msgObj.ghNotes.push(`لم يُعثر على ملف APK مكتمل حالياً في Releases أو Actions للمستودع ${proj.repoFullName}.`);
+            }
+          } else if (c.cmd === 'FIX_BUILD') {
+            if (!proj.repoFullName) throw new Error('لا يوجد مستودع مرتبط لفحص أخطاء البناء.');
+            const info = await ghFetchApkAndBuilds(proj.repoFullName);
+            if (info.failedRunSummary) {
+              const details = await ghGetFailedBuildDetails(proj.repoFullName, info.failedRunSummary.id);
+              msgObj.ghNotes.push(`تم رصد فشل في البناء (${info.failedRunSummary.name}): ${details}`);
+            } else {
+              msgObj.ghNotes.push('آخر عمليات البناء على GitHub Actions لم تسجل فشلاً.');
+            }
+          }
+        } catch (err) {
+          msgObj.ghNotes.push(`ملاحظة GitHub: ${err.message}`);
+        }
+      }
+      safeSaveState();
+    }
+
+    async function sendUserMessage(text) {
+      const proj = getActiveProject();
+      const runBtn = document.getElementById('runAgentBtn');
+      runBtn.disabled = true;
+      runBtn.classList.add('opacity-60');
+
+      const nowStr = new Date().toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' });
+      proj.conversation.push({ id: uid(), role: 'user', content: text, time: nowStr });
+
+      const pendingMsg = {
+        id: uid(), role: 'assistant', status: 'running', content: '', time: nowStr,
+        meta: 'جاري التواصل مع النموذج...', selfHealNotes: [], ghNotes: [], apkLinks: [], actions: [], diffs: [], error: ''
+      };
+      proj.conversation.push(pendingMsg);
+      safeSaveState();
+      renderTimeline(true);
+
+      try {
+        const recentMsgs = [
+          { role: 'system', content: buildUnifiedSystemPrompt() },
+          ...proj.conversation
+            .filter(m => m.id !== pendingMsg.id && !m.error && m.content)
+            .slice(-14)
+            .map(m => ({ role: m.role, content: m.content }))
+        ];
+
+        let parsed = null, totalTok = 0, usedLabel = '', usedModel = '', latency = 0;
+
+        for (let round = 1; round <= 2; round++) {
+          const res = await executeWithKeyPool(recentMsgs, state.selectedKeyId, { temperature: 0.55, maxTokens: 3200 });
+          totalTok += res.usage.totalTokens || 0;
+          usedLabel = res.usedKey.label; usedModel = res.usedKey.model; latency = res.latencyMs;
+          parsed = parseAgentDirectives(res.text);
+
+          if (!parsed.files.length) break;
+          const issues = [];
+          parsed.files.forEach(act => {
+            const errs = staticVerifyCode(act);
+            if (errs.length) issues.push(`${act.file}: ${errs.join(' | ')}`);
+          });
+          if (!issues.length) {
+            pendingMsg.selfHealNotes.push(`فحص ذاتي (جولة ${round}): تم التحقق من سلامة ${parsed.files.length} ملف.`);
+            break;
+          }
+          pendingMsg.selfHealNotes.push(`اكتشف الوكيل أخطاء (${issues.join(' — ')}) وجاري التصحيح...`);
+          renderTimeline(true);
+          if (round < 2) {
+            recentMsgs.push({ role: 'assistant', content: res.text });
+            recentMsgs.push({ role: 'user', content: `Self-check found issues: ${issues.join('; ')}. Fix and resend clean <<<FILE:...>>> blocks plus <<<LESSON:...>>>.` });
+          }
+        }
+
+        pendingMsg.status = 'done';
+        pendingMsg.content = parsed.cleanText || (parsed.files.length ? `تم تحديث ${parsed.files.length} ملف في المشروع.` : '(رد فارغ)');
+        pendingMsg.actions = parsed.files;
+        pendingMsg.meta = `${usedLabel} • ${usedModel} • ${fmtNum(totalTok)} توكن • ${latency}ms`;
+
+        if (parsed.files.length) {
+          pendingMsg.diffs = applyFilesWithHistory(parsed.files);
+          state.agentXp += 15;
+        }
+        if (parsed.memories.length) {
+          parsed.memories.forEach(txt => {
+            if (!state.memoryFacts.some(m => m.text === txt)) {
+              state.memoryFacts.unshift({ id: uid(), text: txt, time: nowStr });
+            }
+          });
+        }
+        if (parsed.lessons.length) {
+          parsed.lessons.forEach(rule => {
+            state.agentXp += 25;
+            state.learnedLessons.unshift({ id: uid(), topic: text.slice(0, 42), fixRule: rule, time: nowStr });
+          });
+        }
+        if (parsed.ghCmds.length) {
+          await executeGithubDirectives(parsed.ghCmds, pendingMsg);
+        }
+        safeSaveState();
+        renderQuotasAndIq();
+        renderStatsAndSelectors();
+      } catch (err) {
+        pendingMsg.status = 'error';
+        pendingMsg.error = err.message;
+        pendingMsg.meta = 'تنبيه';
+        showToast(err.message, 'error');
+      } finally {
+        runBtn.disabled = false;
+        runBtn.classList.remove('opacity-60');
+        safeSaveState();
+        renderTimeline(true);
+      }
+    }
+
+    /* ==================== MARKDOWN CODE CARD RENDERER (1-CLICK COPY!) ==================== */
+    function renderMessageRichHtml(text, msgId) {
+      const parts = [];
+      const codeRe = /```([a-zA-Z0-9_+#.\-]*)\n([\s\S]*?)```/g;
+      let lastIdx = 0, match, codeIdx = 0;
+      while ((match = codeRe.exec(text)) !== null) {
+        if (match.index > lastIdx) {
+          parts.push(`<div class="whitespace-pre-wrap leading-relaxed">${escapeHtml(text.slice(lastIdx, match.index))}</div>`);
+        }
+        const lang = match[1] || 'code';
+        const codeBody = match[2].replace(/\n$/, '');
+        const cid = `code_${msgId}_${codeIdx++}`;
+        window.__codeBlocks[cid] = codeBody;
+        parts.push(`
+          <div class="my-2.5 rounded-xl overflow-hidden border border-slate-700/80 bg-obsidian-950">
+            <div class="px-3.5 py-2 bg-obsidian-900 border-b border-slate-800 flex items-center justify-between gap-2">
+              <span class="text-xs font-mono text-sky-300">${escapeHtml(lang)}</span>
+              <button class="copy-snippet-btn px-2.5 py-1 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/45 text-xs text-indigo-200 font-semibold flex items-center gap-1" data-cid="${cid}">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>نسخ السكريبت</span>
+              </button>
+            </div>
+            <pre class="code-editor p-3.5 text-xs sm:text-sm text-emerald-200 overflow-x-auto leading-relaxed">${escapeHtml(codeBody)}</pre>
+          </div>`);
+        lastIdx = codeRe.lastIndex;
+      }
+      if (lastIdx < text.length) {
+        parts.push(`<div class="whitespace-pre-wrap leading-relaxed">${escapeHtml(text.slice(lastIdx))}</div>`);
+      }
+      return parts.join('');
+    }
+    window.__codeBlocks = {};
+
+    /* ==================== AUTOPILOT, WAKE LOCK & VOICE ==================== */
+    async function autopilotTick() {
+      if (!state.autopilotActive || state.autopilotBusy) return;
+      if (!state.taskQueue.length) { renderAutopilotUi(); return; }
+      if (!state.keys.some(k => k.enabled)) {
+        state.autopilotActive = false; clearInterval(state.autopilotTimer); state.autopilotTimer = null;
+        renderAutopilotUi(); showToast('أضف مفتاح API أولاً للعمل التلقائي', 'warning'); return;
+      }
+      state.autopilotBusy = true; renderAutopilotUi();
+      const next = state.taskQueue.shift();
+      safeSaveState(); renderTaskQueue();
+      await sendUserMessage(next.text);
+      state.autopilotBusy = false; renderAutopilotUi();
+    }
+
+    function toggleAutopilot() {
+      if (!state.autopilotActive && !state.keys.some(k => k.enabled)) {
+        showToast('أضف مفتاح API حقيقي أولاً في خزنة المفاتيح', 'warning');
+        switchTab('keys'); return;
+      }
+      state.autopilotActive = !state.autopilotActive;
+      if (state.autopilotActive) {
+        showToast(state.taskQueue.length ? 'بدأ الوكيل بتنفيذ طابور المهام تلقائياً' : 'العمل التلقائي مفعّل — أضف مهام للطابور وسينفذها تباعاً', 'success');
+        if (state.taskQueue.length) autopilotTick();
+        clearInterval(state.autopilotTimer);
+        state.autopilotTimer = setInterval(autopilotTick, 4500);
+      } else {
+        clearInterval(state.autopilotTimer); state.autopilotTimer = null;
+        showToast('تم إيقاف العمل التلقائي', 'info');
+      }
+      renderAutopilotUi();
+    }
+
+    async function toggleWakeLock() {
+      const lbl = document.getElementById('wakeLockLabel');
+      if (state.wakeLockObj) {
+        try { await state.wakeLockObj.release(); } catch (e) {}
+        state.wakeLockObj = null; lbl.textContent = 'إيقاظ'; showToast('تم إيقاف إيقاظ الشاشة', 'info'); return;
+      }
+      if ('wakeLock' in navigator) {
+        try { state.wakeLockObj = await navigator.wakeLock.request('screen'); lbl.textContent = 'يقظة'; showToast('الشاشة ستبقى يقظة', 'success'); }
+        catch (e) { showToast('المتصفح لم يسمح بإبقاء الشاشة يقظة', 'warning'); }
+      } else showToast('غير مدعوم في هذا المتصفح', 'warning');
+    }
+
+    function toggleVoiceInput() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return showToast('الإملاء الصوتي غير مدعوم في هذا المتصفح', 'warning');
+      const btn = document.getElementById('voiceInputBtn');
+      if (state.isRecordingVoice && state.speechRec) {
+        state.speechRec.stop();
+        return;
+      }
+      const rec = new SR();
+      rec.lang = 'ar-IQ';
+      rec.interimResults = false;
+      rec.onstart = () => {
+        state.isRecordingVoice = true;
+        btn.classList.add('bg-rose-600/30', 'text-rose-300', 'border-rose-500/60', 'animate-pulse-soft');
+        showToast('تحدث الآن...', 'info');
+      };
+      rec.onresult = e => {
+        const transcript = Array.from(e.results).map(r => r[0].transcript).join(' ');
+        const inp = document.getElementById('agentPromptInput');
+        inp.value = (inp.value ? inp.value + ' ' : '') + transcript;
+        inp.focus();
+      };
+      rec.onerror = () => showToast('تعذر التقاط الصوت', 'warning');
+      rec.onend = () => {
+        state.isRecordingVoice = false;
+        btn.classList.remove('bg-rose-600/30', 'text-rose-300', 'border-rose-500/60', 'animate-pulse-soft');
+      };
+      state.speechRec = rec;
+      rec.start();
+    }
+
+    /* ==================== RENDERING FUNCTIONS ==================== */
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById(`tab-${tabName}`);
+      if (target) target.classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = active
+          ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all bg-indigo-500/15 text-indigo-300 border border-indigo-500/30'
+          : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-300 hover:bg-obsidian-800 hover:text-white border border-transparent';
+      });
+      const titles = {
+        agent: ['الوكيل والمحادثة', 'مشروع نشط • ذاكرة دائمة • تحكم كامل بـ GitHub'],
+        github: ['GitHub والمستودعات', 'اربط حسابك، تحكم بالمستودعات، وابنِ وارسل رابط APK داخل المحادثة'],
+        keys: ['خزنة المفاتيح والنماذج', 'أضف أي عدد من مفاتيح AI وشاهد التوكن الحقيقي لكل مفتاح'],
+        quotas: ['الذاكرة والتوكن الحقيقي', 'إدارة الذاكرة الدائمة للوكيل واستهلاك التوكن الحقيقي لكل مفتاح'],
+        import: ['استيراد ونسخ احتياطي', 'استورد مفاتيحك من أي ملف أو احفظ نسخة احتياطية شاملة للبرنامج']
+      };
+      document.getElementById('pageTitle').textContent = titles[tabName][0];
+      document.getElementById('pageSubtitle').textContent = titles[tabName][1];
+      closeMobileSidebar();
+    }
+
+    function renderProjectsSidebar() {
+      const proj = getActiveProject();
+      const list = document.getElementById('projectsSidebarList');
+      list.innerHTML = state.projects.map(p => {
+        const active = p.id === proj.id;
+        return `
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl cursor-pointer transition-colors project-switch-item ${active ? 'bg-indigo-500/20 border border-indigo-500/40 text-indigo-100' : 'bg-obsidian-950/60 hover:bg-obsidian-800 border border-transparent text-slate-300'}" data-pid="${p.id}">
+            <div class="min-w-0">
+              <p class="text-xs font-bold truncate">${escapeHtml(p.name)}</p>
+              <p class="text-[11px] text-slate-400 truncate" dir="ltr">${p.repoFullName ? escapeHtml(p.repoFullName) : `${p.files.length} ملف • ${p.conversation.length} رسالة`}</p>
+            </div>
+            ${state.projects.length > 1 ? `<button class="delete-project-btn p-1 text-slate-500 hover:text-rose-400 shrink-0" data-pid="${p.id}"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>` : ''}
+          </div>`;
+      }).join('');
+
+      document.getElementById('activeProjectHeaderBadge').textContent = proj.name;
+      const repoBadge = document.getElementById('activeProjectRepoBadge');
+      const pushBtn = document.getElementById('quickPushGhBtn');
+      const apkBtn = document.getElementById('quickFetchApkBtn');
+      if (proj.repoFullName) {
+        repoBadge.textContent = proj.repoFullName;
+        repoBadge.classList.remove('hidden');
+        pushBtn.classList.remove('hidden');
+        apkBtn.classList.remove('hidden');
+      } else {
+        repoBadge.classList.add('hidden');
+        pushBtn.classList.add('hidden');
+        apkBtn.classList.add('hidden');
+      }
+      lucide.createIcons();
+    }
+
+    function renderGithubUi() {
+      const proj = getActiveProject();
+      const navStatus = document.getElementById('navGhStatus');
+      const userBadge = document.getElementById('ghUserBadge');
+      document.getElementById('ghTokenInput').value = state.github.token || '';
+
+      if (state.github.username) {
+        navStatus.textContent = 'متصل';
+        navStatus.className = 'text-xs px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300';
+        userBadge.textContent = `متصل: @${state.github.username}`;
+        userBadge.className = 'text-xs px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-mono';
+      } else {
+        navStatus.textContent = 'غير متصل';
+        navStatus.className = 'text-xs px-2 py-0.5 rounded-md bg-slate-800 text-slate-400';
+        userBadge.textContent = 'غير متصل';
+      }
+
+      const activePanel = document.getElementById('ghActiveRepoPanel');
+      if (proj.repoFullName) {
+        activePanel.classList.remove('hidden');
+        document.getElementById('ghLinkedRepoName').textContent = `${proj.repoFullName} (${proj.branch || 'main'})`;
+      } else {
+        activePanel.classList.add('hidden');
+      }
+
+      const query = (document.getElementById('ghRepoSearchInput').value || '').toLowerCase();
+      const filtered = state.github.repos.filter(r => !query || r.full_name.toLowerCase().includes(query) || r.description.toLowerCase().includes(query));
+      document.getElementById('ghRepoCount').textContent = filtered.length;
+
+      const listEl = document.getElementById('ghReposList');
+      if (!filtered.length) {
+        listEl.innerHTML = '<p class="md:col-span-2 text-sm text-slate-400 text-center py-6">أضف GitHub Token واضغط "حفظ والاتصال بـ GitHub" لعرض جميع مستودعاتك هنا.</p>';
+      } else {
+        listEl.innerHTML = filtered.map(r => {
+          const isLinked = proj.repoFullName === r.full_name;
+          return `
+            <div class="p-4 rounded-xl bg-obsidian-950/90 border ${isLinked ? 'border-sky-500/50' : 'border-slate-800'} flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-mono font-bold text-slate-100 truncate" dir="ltr">${escapeHtml(r.full_name)}</span>
+                  <span class="text-[11px] px-2 py-0.5 rounded-md ${r.private ? 'bg-amber-500/15 text-amber-300' : 'bg-slate-800 text-slate-300'}">${r.private ? 'خاص' : 'عام'}</span>
+                </div>
+                <p class="text-xs text-slate-400 truncate mt-1">${escapeHtml(r.description || 'بدون وصف')}</p>
+              </div>
+              <button class="link-gh-repo-btn px-3 py-2 rounded-xl ${isLinked ? 'bg-sky-600 text-white' : 'bg-obsidian-800 hover:bg-indigo-600 text-slate-200 hover:text-white'} text-xs font-semibold shrink-0 transition-colors" data-repo="${escapeHtml(r.full_name)}" data-branch="${escapeHtml(r.default_branch)}">
+                ${isLinked ? 'مرتبط حالياً' : 'ربط وسحب'}
+              </button>
+            </div>`;
+        }).join('');
+      }
+      lucide.createIcons();
+    }
+
+    function renderAutopilotUi() {
+      const btn = document.getElementById('toggleAutopilotBtn');
+      const lbl = document.getElementById('autopilotBtnLabel');
+      const dot = document.getElementById('agentLiveDot');
+      const navPill = document.getElementById('navAgentStatusPill');
+      if (state.autopilotActive) {
+        btn.className = 'px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/50 text-amber-200 text-xs font-semibold flex items-center gap-1.5 transition-all';
+        lbl.textContent = state.autopilotBusy ? 'يعمل الآن...' : 'إيقاف التلقائي';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse-soft shrink-0';
+        navPill.textContent = 'يعمل';
+        navPill.className = 'text-xs px-2 py-0.5 rounded-md bg-emerald-500/25 text-emerald-300';
+      } else {
+        btn.className = 'px-3 py-1.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-xs font-semibold flex items-center gap-1.5 transition-all';
+        lbl.textContent = 'العمل التلقائي';
+        dot.className = state.keys.some(k => k.enabled) ? 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0' : 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0';
+        navPill.textContent = 'جاهز';
+        navPill.className = 'text-xs px-2 py-0.5 rounded-md bg-indigo-500/25 text-indigo-200';
+      }
+    }
+
+    function renderTaskQueue() {
+      const bar = document.getElementById('taskQueueBar');
+      const list = document.getElementById('taskQueueItems');
+      document.getElementById('queueCountText').textContent = state.taskQueue.length;
+      if (!state.taskQueue.length) bar.classList.add('hidden');
+      else {
+        bar.classList.remove('hidden');
+        list.innerHTML = state.taskQueue.map((t, i) => `
+          <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-obsidian-950 border border-slate-700 text-xs text-slate-200">
+            <span class="text-amber-400 font-bold">#${i + 1}</span>
+            <span class="max-w-[240px] truncate">${escapeHtml(t.text)}</span>
+            <button class="remove-queue-btn text-slate-400 hover:text-rose-400" data-qid="${t.id}"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+          </div>`).join('');
+        lucide.createIcons();
+      }
+    }
+
+    function renderStatsAndSelectors() {
+      state.keys.forEach(ensureKeyUsageStruct);
+      const proj = getActiveProject();
+      const total = state.keys.length;
+      const enabled = state.keys.filter(k => k.enabled).length;
+      const providers = new Set(state.keys.map(k => k.provider)).size;
+      const dailyTok = state.keys.reduce((s, k) => s + (k.usage?.daily || 0), 0);
+      const allTok = state.keys.reduce((s, k) => s + (k.usage?.total || 0), 0);
+
+      document.getElementById('navKeyCount').textContent = total;
+      document.getElementById('sidebarActiveKeys').textContent = `${enabled} / ${total}`;
+      document.getElementById('sidebarRealDailyTokens').textContent = fmtNum(dailyTok);
+      document.getElementById('sidebarMemoryCount').textContent = `${state.memoryFacts.length} حقيقة • ${state.learnedLessons.length} درس`;
+      document.getElementById('topFilesBadge').textContent = proj.files.length;
+      document.getElementById('poolStatusDot').className = enabled > 0 ? 'w-2.5 h-2.5 rounded-full bg-emerald-400' : 'w-2.5 h-2.5 rounded-full bg-slate-500';
+
+      document.getElementById('statTotalKeys').textContent = total;
+      document.getElementById('statEnabledKeys').textContent = enabled;
+      document.getElementById('statProviders').textContent = providers;
+      document.getElementById('statTotalRealTokens').textContent = fmtNum(allTok);
+
+      const sel = document.getElementById('globalActiveKeySelect');
+      sel.innerHTML = !total
+        ? '<option value="auto">أضف مفتاح API للبدء</option>'
+        : `<option value="auto">تلقائي (${enabled} نشط)</option>` + state.keys.map(k => `<option value="${k.id}">${escapeHtml(k.label)} (${escapeHtml(k.model)})</option>`).join('');
+      if (state.keys.some(k => k.id === state.selectedKeyId)) sel.value = state.selectedKeyId;
+      renderAutopilotUi();
+    }
+
+    function renderQuotasAndIq() {
+      state.keys.forEach(ensureKeyUsageStruct);
+      const memEl = document.getElementById('memoryFactsList');
+      memEl.innerHTML = !state.memoryFacts.length
+        ? '<p class="text-sm text-slate-400 text-center py-5 bg-obsidian-950/60 rounded-xl border border-slate-800">الذاكرة الدائمة فارغة حالياً — أضف حقائقك هنا أو سيسجلها الوكيل تلقائياً.</p>'
+        : state.memoryFacts.map(m => `
+          <div class="p-3.5 rounded-xl bg-obsidian-950/90 border border-slate-800 flex items-center justify-between gap-3">
+            <p class="text-sm text-slate-100">${escapeHtml(m.text)}</p>
+            <button class="delete-memory-btn p-1.5 text-slate-400 hover:text-rose-400 shrink-0" data-mid="${m.id}"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+          </div>`).join('');
+
+      const perKeyEl = document.getElementById('perKeyTokenList');
+      if (!state.keys.length) {
+        perKeyEl.innerHTML = '<div class="text-center py-6 bg-obsidian-950/70 border border-slate-800 rounded-2xl text-sm text-slate-400">أضف مفاتيحك الحقيقية ليظهر هنا استهلاك التوكن الحقيقي لكل مفتاح.</div>';
+      } else {
+        perKeyEl.innerHTML = state.keys.map(k => {
+          const u = k.usage, prov = PROVIDERS[k.provider] || PROVIDERS.custom;
+          return `
+            <div class="p-4 rounded-2xl bg-obsidian-950/90 border border-slate-800 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs px-2.5 py-0.5 rounded-lg border ${prov.badge}">${escapeHtml(prov.name)}</span>
+                  <h4 class="text-sm sm:text-base font-bold text-slate-100">${escapeHtml(k.label)}</h4>
+                  <span class="text-xs font-mono text-slate-400" dir="ltr">${escapeHtml(k.model)}</span>
+                </div>
+                <span class="text-xs font-mono text-slate-300">طلبات: ${fmtNum(u.requests)} • إدخال: ${fmtNum(u.inputTotal)} • إخراج: ${fmtNum(u.outputTotal)}</span>
+              </div>
+              ${u.liveBalanceText ? `<p class="text-xs font-mono text-emerald-300">${escapeHtml(u.liveBalanceText)}</p>` : ''}
+              <div class="grid grid-cols-3 gap-3 text-center">
+                <div class="bg-obsidian-900 border border-slate-800 rounded-xl p-2.5"><p class="text-xs text-slate-400">اليوم</p><p class="text-base font-bold font-mono text-emerald-400">${fmtNum(u.daily)}</p></div>
+                <div class="bg-obsidian-900 border border-slate-800 rounded-xl p-2.5"><p class="text-xs text-slate-400">الأسبوع</p><p class="text-base font-bold font-mono text-sky-400">${fmtNum(u.weekly)}</p></div>
+                <div class="bg-obsidian-900 border border-slate-800 rounded-xl p-2.5"><p class="text-xs text-slate-400">الشهر</p><p class="text-base font-bold font-mono text-indigo-300">${fmtNum(u.monthly)}</p></div>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      const level = 1 + Math.floor(state.agentXp / 100);
+      document.getElementById('navIqBadge').textContent = `Lv.${level}`;
+      document.getElementById('iqLevelDisplay').textContent = `المستوى ${level} • ${state.agentXp} XP`;
+      document.getElementById('learnedLessonsList').innerHTML = !state.learnedLessons.length
+        ? '<p class="text-sm text-slate-400 text-center py-5 bg-obsidian-950/60 rounded-xl border border-slate-800">لم يسجل الوكيل دروساً بعد.</p>'
+        : state.learnedLessons.map(l => `
+          <div class="p-3.5 rounded-xl bg-obsidian-950/90 border border-slate-800 flex items-start justify-between gap-3">
+            <div><span class="text-xs font-bold text-emerald-300">${escapeHtml(l.topic)}</span><p class="text-sm text-slate-200 mt-1">${escapeHtml(l.fixRule)}</p></div>
+            <span class="text-xs text-slate-500 shrink-0">${escapeHtml(l.time)}</span>
+          </div>`).join('');
+      lucide.createIcons();
+    }
+
+    function renderKeysList() {
+      state.keys.forEach(ensureKeyUsageStruct);
+      const container = document.getElementById('keysListContainer');
+      const q = (document.getElementById('keySearchInput').value || '').toLowerCase();
+      const fp = document.getElementById('providerFilterSelect').value;
+      const filtered = state.keys.filter(k => (fp === 'all' || k.provider === fp) && (!q || k.label.toLowerCase().includes(q) || k.model.toLowerCase().includes(q)));
+
+      if (!filtered.length) {
+        container.innerHTML = '<div class="md:col-span-2 glass-panel rounded-2xl p-10 text-center text-sm text-slate-400">لا توجد مفاتيح مضافة بعد. اضغط "إضافة مفتاح جديد" أو استورد ملف مفاتيحك.</div>';
+        return;
+      }
+      container.innerHTML = filtered.map(k => {
+        const prov = PROVIDERS[k.provider] || PROVIDERS.custom, rev = state.revealedKeys.has(k.id), u = k.usage;
+        const st = { valid: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35|يعمل بنجاح', error: 'bg-rose-500/15 text-rose-300 border-rose-500/35|خطأ', rate_limited: 'bg-amber-500/15 text-amber-300 border-amber-500/35|ممتلئ', untested: 'bg-slate-700/70 text-slate-200 border-slate-600/50|غير مفحوص' }[k.status || 'untested'].split('|');
+        return `
+          <div class="glass-panel rounded-2xl p-5 space-y-3.5 ${k.enabled ? '' : 'opacity-60'}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs px-2.5 py-0.5 rounded-lg border ${prov.badge}">${escapeHtml(prov.name)}</span>
+                  <span class="text-xs px-2.5 py-0.5 rounded-full border ${st[0]}">${st[1]}</span>
+                  ${k.lastLatency ? `<span class="text-xs text-slate-400 font-mono">${k.lastLatency}ms</span>` : ''}
+                </div>
+                <h4 class="text-base font-bold text-slate-100 mt-2 truncate">${escapeHtml(k.label)}</h4>
+                <p class="text-xs sm:text-sm font-mono text-indigo-300 truncate" dir="ltr">${escapeHtml(k.model)}</p>
+              </div>
+              <label class="inline-flex items-center cursor-pointer shrink-0">
+                <input type="checkbox" class="toggle-key-cb sr-only peer" data-id="${k.id}" ${k.enabled ? 'checked' : ''} />
+                <div class="w-10 h-5 bg-slate-700 rounded-full peer peer-checked:bg-emerald-500 relative after:content-[''] after:absolute after:top-0.5 after:right-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:-translate-x-5"></div>
+              </label>
+            </div>
+            <div class="grid grid-cols-3 gap-2 bg-obsidian-950/90 border border-slate-800 rounded-xl p-2.5 text-center">
+              <div><p class="text-[11px] text-slate-400">اليوم</p><p class="text-sm font-bold font-mono text-emerald-400">${fmtNum(u.daily)}</p></div>
+              <div><p class="text-[11px] text-slate-400">الأسبوع</p><p class="text-sm font-bold font-mono text-sky-400">${fmtNum(u.weekly)}</p></div>
+              <div><p class="text-[11px] text-slate-400">الشهر</p><p class="text-sm font-bold font-mono text-indigo-300">${fmtNum(u.monthly)}</p></div>
+            </div>
+            <div class="flex items-center gap-2 bg-obsidian-950 border border-slate-800 rounded-xl px-3.5 py-2">
+              <code class="flex-1 text-xs sm:text-sm font-mono text-slate-200 truncate" dir="ltr">${escapeHtml(rev ? k.apiKey : maskApiKey(k.apiKey))}</code>
+              <button class="reveal-key-btn p-1.5 text-slate-400 hover:text-white" data-id="${k.id}"><i data-lucide="${rev ? 'eye-off' : 'eye'}" class="w-4 h-4"></i></button>
+              <button class="copy-key-btn p-1.5 text-slate-400 hover:text-white" data-id="${k.id}"><i data-lucide="copy" class="w-4 h-4"></i></button>
+            </div>
+            ${k.lastError ? `<p class="text-xs text-rose-300 bg-rose-950/40 border border-rose-500/25 rounded-lg px-3 py-2 truncate" dir="ltr">${escapeHtml(k.lastError)}</p>` : ''}
+            <div class="flex items-center justify-between pt-2 border-t border-slate-800">
+              <button class="test-key-btn px-3.5 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-xs sm:text-sm text-sky-300 flex items-center gap-1.5" data-id="${k.id}"><i data-lucide="activity" class="w-4 h-4"></i><span>فحص الاتصال</span></button>
+              <div class="flex items-center gap-1.5">
+                <button class="edit-key-btn p-2 rounded-xl text-slate-300 hover:text-indigo-300 hover:bg-obsidian-800" data-id="${k.id}"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                <button class="delete-key-btn p-2 rounded-xl text-slate-300 hover:text-rose-400 hover:bg-obsidian-800" data-id="${k.id}"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function renderProjectFiles() {
+      const proj = getActiveProject();
+      const list = document.getElementById('projectFileList');
+      list.innerHTML = !proj.files.length
+        ? '<p class="text-xs sm:text-sm text-slate-400 text-center py-4">لا توجد ملفات في هذا المشروع بعد.</p>'
+        : proj.files.map(f => {
+          const active = f.name === state.activeFileName;
+          return `
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl cursor-pointer transition-colors ${active ? 'bg-indigo-500/20 border border-indigo-500/40 text-indigo-100' : 'bg-obsidian-950/70 hover:bg-obsidian-800 border border-transparent text-slate-200'} project-file-item" data-file="${escapeHtml(f.name)}">
+              <div class="flex items-center gap-2 min-w-0">
+                <i data-lucide="file-code" class="w-4 h-4 shrink-0 ${active ? 'text-indigo-400' : 'text-slate-400'}"></i>
+                <span class="text-xs sm:text-sm font-mono truncate" dir="ltr">${escapeHtml(f.name)}</span>
+              </div>
+              <button class="delete-file-btn p-1 text-slate-400 hover:text-rose-400 shrink-0" data-file="${escapeHtml(f.name)}"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>`;
+        }).join('');
+      document.getElementById('topFilesBadge').textContent = proj.files.length;
+      lucide.createIcons();
+    }
+
+    function renderActiveCodeEditor() {
+      const proj = getActiveProject();
+      const file = proj.files.find(f => f.name === state.activeFileName);
+      document.getElementById('activeFileName').textContent = file ? file.name : 'لا يوجد ملف مفتوح';
+      document.getElementById('codeEditorArea').value = file ? file.content : '';
+    }
+
+    function renderTimeline(scrollToBottom = false) {
+      const proj = getActiveProject();
+      const container = document.getElementById('agentTimeline');
+      window.__codeBlocks = {};
+
+      if (!proj.conversation.length) {
+        container.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center py-10 px-4 space-y-4 max-w-xl mx-auto">
+            <div class="w-16 h-16 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
+              <i data-lucide="bot" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-lg sm:text-xl font-bold text-slate-100">${escapeHtml(proj.name)}</h3>
+            <p class="text-sm sm:text-base text-slate-400 leading-relaxed">
+              تحدث بحرية، اطلب من الوكيل الدخول لأي مستودع على GitHub، كتابة سكريبت قابل للنسخ، تعديل ملفاتك، أو جلب رابط تحميل الـ APK مباشرة هنا.
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              ${!state.keys.length ? '<button id="emptyAddKeyBtn" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold">إضافة مفتاح API</button>' : ''}
+              ${!state.github.token ? '<button id="emptyConnectGhBtn" class="px-4 py-2.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-slate-700 text-slate-100 text-sm font-semibold">ربط حساب GitHub</button>' : ''}
+            </div>
+          </div>`;
+        lucide.createIcons();
+        const kBtn = document.getElementById('emptyAddKeyBtn');
+        if (kBtn) kBtn.addEventListener('click', () => openKeyModal());
+        const gBtn = document.getElementById('emptyConnectGhBtn');
+        if (gBtn) gBtn.addEventListener('click', () => switchTab('github'));
+        return;
+      }
+
+      container.innerHTML = `<div class="max-w-4xl mx-auto space-y-4">` + proj.conversation.map(m => {
+        if (m.role === 'user') {
+          return `<div class="flex justify-start"><div class="max-w-[88%] rounded-2xl px-4 py-3 bg-indigo-600/20 border border-indigo-500/35 text-slate-100 text-sm sm:text-base leading-relaxed whitespace-pre-wrap">${escapeHtml(m.content)}</div></div>`;
+        }
+        return `
+          <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="font-mono text-sky-400">${escapeHtml(m.meta || '')}</span>
+              <span class="text-slate-500">${escapeHtml(m.time || '')}</span>
+            </div>
+            ${m.status === 'running' ? '<p class="text-sm text-sky-300 animate-pulse-soft">جاري العمل...</p>' : ''}
+            ${m.selfHealNotes?.length ? `<div class="bg-sky-950/35 border border-sky-500/25 rounded-xl p-3 space-y-1">${m.selfHealNotes.map(n => `<p class="text-xs sm:text-sm text-sky-200">${escapeHtml(n)}</p>`).join('')}</div>` : ''}
+            ${m.ghNotes?.length ? `<div class="bg-indigo-950/40 border border-indigo-500/30 rounded-xl p-3 space-y-1">${m.ghNotes.map(n => `<p class="text-xs sm:text-sm text-indigo-200">${escapeHtml(n)}</p>`).join('')}</div>` : ''}
+            ${m.apkLinks?.length ? `
+              <div class="bg-emerald-950/40 border border-emerald-500/40 rounded-xl p-3.5 space-y-2">
+                <p class="text-xs font-bold text-emerald-300 flex items-center gap-1.5"><i data-lucide="smartphone" class="w-4 h-4"></i><span>روابط تحميل APK والبناء الجاهزة:</span></p>
+                ${m.apkLinks.map(l => `<a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 text-xs sm:text-sm text-emerald-100 font-semibold transition-colors"><span>${escapeHtml(l.label)}</span><i data-lucide="external-link" class="w-4 h-4 shrink-0"></i></a>`).join('')}
+              </div>` : ''}
+            ${m.content ? `<div class="text-sm sm:text-base text-slate-100">${renderMessageRichHtml(m.content, m.id)}</div>` : ''}
+            ${m.actions?.length ? `
+              <div class="space-y-2 pt-1">
+                ${m.actions.map((act, idx) => {
+                  const d = m.diffs?.[idx];
+                  return `
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-emerald-950/35 border border-emerald-500/30 rounded-xl px-3.5 py-2.5">
+                      <div class="flex items-center gap-2 min-w-0">
+                        <span class="text-xs sm:text-sm font-mono text-emerald-300 truncate" dir="ltr">${escapeHtml(act.file)}</span>
+                        ${d ? `<span class="text-[11px] font-mono text-emerald-400">+${d.added}</span><span class="text-[11px] font-mono text-rose-400">-${d.removed}</span>` : ''}
+                      </div>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <button class="copy-action-file-btn px-2.5 py-1 rounded-lg bg-obsidian-800 hover:bg-obsidian-700 text-xs text-slate-200" data-msg="${m.id}" data-idx="${idx}">نسخ</button>
+                        <button class="open-generated-file-btn px-2.5 py-1 rounded-lg bg-emerald-600/30 hover:bg-emerald-600/45 text-xs text-emerald-100 font-semibold" data-msg="${m.id}" data-idx="${idx}">فتح</button>
+                        ${d?.canUndo ? `<button class="undo-action-file-btn px-2.5 py-1 rounded-lg bg-amber-600/25 hover:bg-amber-600/40 text-xs text-amber-200" data-file="${escapeHtml(act.file)}">تراجع</button>` : ''}
+                      </div>
+                    </div>`;
+                }).join('')}
+              </div>` : ''}
+            ${m.error ? `<p class="text-xs sm:text-sm text-rose-300 bg-rose-950/40 border border-rose-500/25 rounded-xl p-3">${escapeHtml(m.error)}</p>` : ''}
+          </div>`;
+      }).join('') + `</div>`;
+
+      lucide.createIcons();
+      if (scrollToBottom) container.scrollTop = container.scrollHeight;
+    }
+
+    function renderStagedImportKeys() {
+      const panel = document.getElementById('parsedKeysPanel');
+      const list = document.getElementById('parsedKeysList');
+      if (!state.stagedImportKeys.length) { panel.classList.add('hidden'); return; }
+      panel.classList.remove('hidden');
+      document.getElementById('parsedCountLabel').textContent = `تم استخراج ${state.stagedImportKeys.length} مفتاح جاهز للإضافة`;
+      list.innerHTML = state.stagedImportKeys.map(item => `
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center bg-obsidian-950/90 border border-slate-800 rounded-xl p-3.5">
+          <div class="md:col-span-1 flex items-center gap-2"><input type="checkbox" class="staged-cb w-4 h-4 rounded" data-tid="${item.tempId}" ${item.selected ? 'checked' : ''} />${item.isDuplicate ? '<span class="text-xs text-amber-400">مكرر</span>' : ''}</div>
+          <div class="md:col-span-3"><input type="text" class="staged-label w-full bg-obsidian-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100" data-tid="${item.tempId}" value="${escapeHtml(item.label)}" /></div>
+          <div class="md:col-span-2"><select class="staged-provider w-full bg-obsidian-900 border border-slate-700 rounded-lg px-2 py-2 text-xs text-slate-100" data-tid="${item.tempId}">${Object.entries(PROVIDERS).map(([pid, p]) => `<option value="${pid}" ${pid === item.provider ? 'selected' : ''}>${p.name}</option>`).join('')}</select></div>
+          <div class="md:col-span-3"><input type="text" dir="ltr" class="staged-model code-editor w-full bg-obsidian-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-indigo-300" data-tid="${item.tempId}" value="${escapeHtml(item.model)}" /></div>
+          <div class="md:col-span-3 text-xs font-mono text-slate-300 truncate" dir="ltr">${escapeHtml(maskApiKey(item.apiKey))}</div>
+        </div>`).join('');
+    }
+
+    /* ==================== MODAL HELPERS ==================== */
+    function populateModelPresets(providerId, currentModel = '') {
+      const presetSel = document.getElementById('modalModelPreset');
+      const customInp = document.getElementById('modalModelCustom');
+      const prov = PROVIDERS[providerId] || PROVIDERS.custom;
+      presetSel.innerHTML = prov.models.map(m => `<option value="${m}">${m}</option>`).join('');
+      customInp.value = currentModel || prov.defaultModel;
+      if (prov.models.includes(customInp.value)) presetSel.value = customInp.value;
+      document.getElementById('customEndpointWrap').classList.toggle('hidden', providerId !== 'custom');
+    }
+    function openKeyModal(editId = null) {
+      const m = document.getElementById('keyModal'), k = editId ? state.keys.find(x => x.id === editId) : null;
+      if (k) ensureKeyUsageStruct(k);
+      document.getElementById('keyModalTitle').textContent = k ? 'تعديل مفتاح API' : 'إضافة مفتاح AI جديد';
+      document.getElementById('editKeyId').value = k ? k.id : '';
+      document.getElementById('modalProvider').value = k ? k.provider : 'gemini';
+      document.getElementById('modalLabel').value = k ? k.label : '';
+      document.getElementById('modalApiKey').value = k ? k.apiKey : '';
+      document.getElementById('modalBaseUrl').value = k ? (k.baseUrl || '') : '';
+      document.getElementById('modalDailyCap').value = k?.usage?.dailyCap || '';
+      document.getElementById('modalWeeklyCap').value = k?.usage?.weeklyCap || '';
+      document.getElementById('modalMonthlyCap').value = k?.usage?.monthlyCap || '';
+      populateModelPresets(k ? k.provider : 'gemini', k ? k.model : '');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeKeyModal() { const m = document.getElementById('keyModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function openMobileSidebar() { document.getElementById('sidebar').classList.remove('translate-x-full'); document.getElementById('sidebarBackdrop').classList.remove('hidden'); }
+    function closeMobileSidebar() { document.getElementById('sidebar').classList.add('translate-x-full'); document.getElementById('sidebarBackdrop').classList.add('hidden'); }
+
+    /* ==================== EVENT WIRING ==================== */
+    function initEventListeners() {
+      document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+      document.getElementById('openSidebarBtn').addEventListener('click', openMobileSidebar);
+      document.getElementById('closeSidebarBtn').addEventListener('click', closeMobileSidebar);
+      document.getElementById('sidebarBackdrop').addEventListener('click', closeMobileSidebar);
+
+      document.getElementById('toggleWorkspaceDrawerBtn').addEventListener('click', () => {
+        if (state.activeTab !== 'agent') switchTab('agent');
+        const p = document.getElementById('workspacePanel');
+        p.classList.toggle('hidden'); p.classList.toggle('flex');
+      });
+
+      document.getElementById('eyeComfortBtn').addEventListener('click', () => {
+        state.eyeComfort = !state.eyeComfort;
+        document.body.classList.toggle('eye-comfort', state.eyeComfort);
+        const b = document.getElementById('eyeComfortBadge');
+        b.textContent = state.eyeComfort ? 'مفعّل' : 'مغلق';
+        b.className = state.eyeComfort ? 'px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 text-xs' : 'px-2 py-0.5 rounded-md bg-slate-700 text-slate-200 text-xs';
+        safeSaveState();
+      });
+
+      document.getElementById('rotationStrategy').addEventListener('change', e => { state.rotationStrategy = e.target.value; safeSaveState(); });
+      document.getElementById('globalActiveKeySelect').addEventListener('change', e => { state.selectedKeyId = e.target.value; });
+
+      // Projects Switcher & Creation
+      document.getElementById('projectsSidebarList').addEventListener('click', e => {
+        const del = e.target.closest('.delete-project-btn');
+        if (del) {
+          e.stopPropagation();
+          if (state.projects.length <= 1) return;
+          state.projects = state.projects.filter(p => p.id !== del.dataset.pid);
+          if (state.activeProjectId === del.dataset.pid) state.activeProjectId = state.projects[0].id;
+          state.activeFileName = getActiveProject().files[0]?.name || null;
+          safeSaveState(); renderProjectsSidebar(); renderProjectFiles(); renderActiveCodeEditor(); renderTimeline(true); renderGithubUi();
+          return;
+        }
+        const item = e.target.closest('.project-switch-item');
+        if (item) {
+          state.activeProjectId = item.dataset.pid;
+          state.activeFileName = getActiveProject().files[0]?.name || null;
+          safeSaveState(); renderProjectsSidebar(); renderProjectFiles(); renderActiveCodeEditor(); renderTimeline(true); renderGithubUi(); switchTab('agent');
+        }
+      });
+
+      const npModal = document.getElementById('newProjectModal');
+      const closeNp = () => { npModal.classList.add('hidden'); npModal.classList.remove('flex'); };
+      document.getElementById('newProjectBtn').addEventListener('click', () => { document.getElementById('newProjectNameInput').value = ''; document.getElementById('newProjectRepoInput').value = ''; npModal.classList.remove('hidden'); npModal.classList.add('flex'); });
+      document.getElementById('closeNewProjectModalBtn').addEventListener('click', closeNp);
+      document.getElementById('cancelNewProjectBtn').addEventListener('click', closeNp);
+      document.getElementById('newProjectForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const name = document.getElementById('newProjectNameInput').value.trim();
+        const repoFullName = document.getElementById('newProjectRepoInput').value.trim();
+        if (!name) return;
+        const proj = { id: uid(), name, repoFullName, branch: 'main', files: [], fileHistory: {}, conversation: [] };
+        state.projects.unshift(proj);
+        state.activeProjectId = proj.id;
+        state.activeFileName = null;
+        safeSaveState(); closeNp();
+        renderProjectsSidebar(); renderProjectFiles(); renderActiveCodeEditor(); renderTimeline(false); renderGithubUi(); switchTab('agent');
+        showToast(`تم إنشاء المشروع "${name}"`, 'success');
+      });
+
+      // GitHub Tab & Quick Actions
+      document.getElementById('saveAndConnectGhBtn').addEventListener('click', async () => {
+        const tok = document.getElementById('ghTokenInput').value.trim();
+        if (!tok) return showToast('أدخل GitHub Token أولاً', 'warning');
+        state.github.token = tok;
+        safeSaveState();
+        try {
+          const u = await connectGithubAndFetchRepos();
+          showToast(`تم الربط بنجاح بحساب @${u.login} (${state.github.repos.length} مستودع)`, 'success');
+        } catch (err) {
+          showToast(`فشل الاتصال بـ GitHub: ${err.message}`, 'error');
+        }
+      });
+
+      document.getElementById('refreshGhReposBtn').addEventListener('click', async () => {
+        try { await connectGithubAndFetchRepos(); showToast('تم تحديث قائمة المستودعات', 'success'); }
+        catch (err) { showToast(err.message, 'error'); }
+      });
+      document.getElementById('ghRepoSearchInput').addEventListener('input', renderGithubUi);
+
+      document.getElementById('ghReposList').addEventListener('click', async e => {
+        const btn = e.target.closest('.link-gh-repo-btn');
+        if (!btn) return;
+        const proj = getActiveProject();
+        proj.repoFullName = btn.dataset.repo;
+        proj.branch = btn.dataset.branch || 'main';
+        safeSaveState();
+        renderProjectsSidebar(); renderGithubUi();
+        showToast(`جاري سحب ملفات ${proj.repoFullName}...`, 'info');
+        try {
+          const count = await ghPullRepoFiles(proj.repoFullName, proj.branch);
+          showToast(`تم ربط المستودع وسحب ${count} ملف بنجاح`, 'success');
+        } catch (err) { showToast(err.message, 'error'); }
+      });
+
+      document.getElementById('ghPullFilesBtn').addEventListener('click', async () => {
+        const proj = getActiveProject();
+        if (!proj.repoFullName) return;
+        try { const c = await ghPullRepoFiles(proj.repoFullName, proj.branch); showToast(`تم سحب ${c} ملف من GitHub`, 'success'); }
+        catch (err) { showToast(err.message, 'error'); }
+      });
+
+      const doPushAll = async () => {
+        const proj = getActiveProject();
+        if (!proj.repoFullName) return showToast('اربط مستودع GitHub بالمشروع أولاً', 'warning');
+        if (!proj.files.length) return showToast('لا توجد ملفات لرفعها', 'warning');
+        try {
+          let n = 0;
+          for (const f of proj.files) { await ghPushFile(proj.repoFullName, f.name, f.content, 'Update from Nexus AI Studio', proj.branch || 'main'); n++; }
+          showToast(`تم رفع ${n} ملف إلى ${proj.repoFullName} بنجاح`, 'success');
+        } catch (err) { showToast(`فشل الرفع: ${err.message}`, 'error'); }
+      };
+      document.getElementById('ghPushAllBtn').addEventListener('click', doPushAll);
+      document.getElementById('quickPushGhBtn').addEventListener('click', doPushAll);
+
+      const doFetchApkToChat = async () => {
+        const proj = getActiveProject();
+        if (!proj.repoFullName) return showToast('اربط مستودع GitHub أولاً', 'warning');
+        try {
+          const info = await ghFetchApkAndBuilds(proj.repoFullName);
+          const nowStr = new Date().toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' });
+          proj.conversation.push({
+            id: uid(), role: 'assistant', status: 'done', time: nowStr,
+            meta: `GitHub • ${proj.repoFullName}`,
+            content: info.links.length ? `تفضل روابط تحميل الـ APK والبناء الجاهزة لمستودعك ${proj.repoFullName}:` : `لم أجد ملف APK مكتمل حالياً في Releases أو Actions لمستودع ${proj.repoFullName}. تأكد من تشغيل Workflow البناء أولاً.`,
+            apkLinks: info.links, ghNotes: [], selfHealNotes: [], actions: [], diffs: []
+          });
+          safeSaveState(); switchTab('agent'); renderTimeline(true);
+        } catch (err) { showToast(err.message, 'error'); }
+      };
+      document.getElementById('ghCheckApkBtn').addEventListener('click', doFetchApkToChat);
+      document.getElementById('quickFetchApkBtn').addEventListener('click', doFetchApkToChat);
+
+      document.getElementById('ghAutoFixBuildBtn').addEventListener('click', async () => {
+        const proj = getActiveProject();
+        if (!proj.repoFullName) return;
+        try {
+          const info = await ghFetchApkAndBuilds(proj.repoFullName);
+          if (!info.failedRunSummary) return showToast('آخر عمليات البناء ناجحة ولا يوجد خطأ مسجل', 'success');
+          const details = await ghGetFailedBuildDetails(proj.repoFullName, info.failedRunSummary.id);
+          switchTab('agent');
+          await sendUserMessage(`فشل بناء الـ APK في مستودع ${proj.repoFullName}. هذه تفاصيل الخطأ من GitHub Actions:\n${details}\nافحص ملفات المشروع وأصلح الخطأ ثم ارفع التعديل.`);
+        } catch (err) { showToast(err.message, 'error'); }
+      });
+
+      // Create GitHub Repo Modal
+      const cghModal = document.getElementById('createGhRepoModal');
+      const closeCgh = () => { cghModal.classList.add('hidden'); cghModal.classList.remove('flex'); };
+      document.getElementById('createGhRepoOpenBtn').addEventListener('click', () => { cghModal.classList.remove('hidden'); cghModal.classList.add('flex'); });
+      document.getElementById('closeCreateGhRepoBtn').addEventListener('click', closeCgh);
+      document.getElementById('cancelCreateGhRepoBtn').addEventListener('click', closeCgh);
+      document.getElementById('createGhRepoForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        try {
+          const name = document.getElementById('ghNewRepoName').value.trim();
+          const description = document.getElementById('ghNewRepoDesc').value.trim();
+          const isPrivate = document.getElementById('ghNewRepoPrivate').checked;
+          const created = await ghFetch('/user/repos', { method: 'POST', body: JSON.stringify({ name, description, private: isPrivate, auto_init: true }) });
+          await connectGithubAndFetchRepos();
+          const proj = getActiveProject();
+          proj.repoFullName = created.full_name;
+          proj.branch = created.default_branch || 'main';
+          safeSaveState(); closeCgh(); renderProjectsSidebar(); renderGithubUi();
+          showToast(`تم إنشاء المستودع ${created.full_name} وربطه بالمشروع`, 'success');
+        } catch (err) { showToast(err.message, 'error'); }
+      });
+
+      // Keys Modal & Actions
+      document.getElementById('quickAddKeyBtn').addEventListener('click', () => openKeyModal());
+      document.getElementById('openAddKeyModalBtn').addEventListener('click', () => openKeyModal());
+      document.getElementById('goImportTabBtn').addEventListener('click', () => switchTab('import'));
+      document.getElementById('closeKeyModalBtn').addEventListener('click', closeKeyModal);
+      document.getElementById('cancelKeyModalBtn').addEventListener('click', closeKeyModal);
+      document.getElementById('modalProvider').addEventListener('change', e => populateModelPresets(e.target.value));
+      document.getElementById('modalModelPreset').addEventListener('change', e => { document.getElementById('modalModelCustom').value = e.target.value; });
+
+      document.getElementById('keyForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const editId = document.getElementById('editKeyId').value;
+        const provider = document.getElementById('modalProvider').value;
+        const label = document.getElementById('modalLabel').value.trim();
+        const apiKey = document.getElementById('modalApiKey').value.trim();
+        const model = document.getElementById('modalModelCustom').value.trim();
+        const baseUrl = document.getElementById('modalBaseUrl').value.trim();
+        const dailyCap = Math.max(0, Number(document.getElementById('modalDailyCap').value) || 0);
+        const weeklyCap = Math.max(0, Number(document.getElementById('modalWeeklyCap').value) || 0);
+        const monthlyCap = Math.max(0, Number(document.getElementById('modalMonthlyCap').value) || 0);
+        if (provider === 'custom' && !baseUrl.startsWith('https://')) return showToast('الرابط المخصص يجب أن يبدأ بـ https://', 'warning');
+
+        let kObj;
+        if (editId) {
+          kObj = state.keys.find(k => k.id === editId);
+          if (kObj) { ensureKeyUsageStruct(kObj); Object.assign(kObj, { provider, label, apiKey, model, baseUrl, status: 'untested', lastError: '' }); Object.assign(kObj.usage, { dailyCap, weeklyCap, monthlyCap }); }
+        } else {
+          kObj = { id: uid(), provider, label, apiKey, model, baseUrl, enabled: true, status: 'untested', lastError: '', lastLatency: null };
+          ensureKeyUsageStruct(kObj); Object.assign(kObj.usage, { dailyCap, weeklyCap, monthlyCap });
+          state.keys.push(kObj);
+        }
+        safeSaveState(); closeKeyModal(); renderStatsAndSelectors(); renderKeysList(); renderQuotasAndIq(); renderTimeline(false);
+        showToast('تم حفظ المفتاح بنجاح', 'success');
+        if (kObj?.provider === 'openrouter') { await fetchOpenRouterLiveBalance(kObj); renderKeysList(); renderQuotasAndIq(); }
+      });
+
+      document.getElementById('keysListContainer').addEventListener('click', async e => {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        const k = state.keys.find(x => x.id === btn.dataset.id);
+        if (!k) return;
+        if (btn.classList.contains('reveal-key-btn')) { state.revealedKeys.has(k.id) ? state.revealedKeys.delete(k.id) : state.revealedKeys.add(k.id); renderKeysList(); }
+        else if (btn.classList.contains('copy-key-btn')) copyText(k.apiKey);
+        else if (btn.classList.contains('edit-key-btn')) openKeyModal(k.id);
+        else if (btn.classList.contains('delete-key-btn')) { state.keys = state.keys.filter(x => x.id !== k.id); safeSaveState(); renderStatsAndSelectors(); renderKeysList(); renderQuotasAndIq(); }
+        else if (btn.classList.contains('test-key-btn')) {
+          btn.disabled = true; btn.textContent = 'جاري الفحص...';
+          const t0 = performance.now();
+          try {
+            const r = await invokeProviderAPI(k, [{ role: 'user', content: 'OK' }], { maxTokens: 10, temperature: 0 });
+            k.status = 'valid'; k.lastLatency = Math.round(performance.now() - t0); k.lastError = '';
+            recordRealKeyUsage(k, r.usage); await fetchOpenRouterLiveBalance(k);
+            showToast(`المفتاح "${k.label}" يعمل بنجاح (${k.lastLatency}ms)`, 'success');
+          } catch (err) { k.status = err.status === 429 ? 'rate_limited' : 'error'; k.lastError = err.message; showToast(err.message, 'error'); }
+          safeSaveState(); renderStatsAndSelectors(); renderKeysList(); renderQuotasAndIq();
+        }
+      });
+
+      document.getElementById('keysListContainer').addEventListener('change', e => {
+        if (e.target.classList.contains('toggle-key-cb')) {
+          const k = state.keys.find(x => x.id === e.target.dataset.id);
+          if (k) { k.enabled = e.target.checked; safeSaveState(); renderStatsAndSelectors(); renderKeysList(); }
+        }
+      });
+      document.getElementById('keySearchInput').addEventListener('input', renderKeysList);
+      document.getElementById('providerFilterSelect').addEventListener('change', renderKeysList);
+
+      // Memory & Quotas
+      document.getElementById('addMemoryForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const inp = document.getElementById('newMemoryFactInput');
+        const txt = inp.value.trim();
+        if (!txt) return;
+        state.memoryFacts.unshift({ id: uid(), text: txt, time: new Date().toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' }) });
+        inp.value = ''; safeSaveState(); renderQuotasAndIq(); renderStatsAndSelectors();
+        showToast('تم الحفظ في الذاكرة الدائمة للوكيل', 'success');
+      });
+      document.getElementById('memoryFactsList').addEventListener('click', e => {
+        const btn = e.target.closest('.delete-memory-btn');
+        if (!btn) return;
+        state.memoryFacts = state.memoryFacts.filter(m => m.id !== btn.dataset.mid);
+        safeSaveState(); renderQuotasAndIq(); renderStatsAndSelectors();
+      });
+      document.getElementById('resetTokenCountersBtn').addEventListener('click', () => {
+        state.keys.forEach(k => { ensureKeyUsageStruct(k); Object.assign(k.usage, { daily: 0, weekly: 0, monthly: 0, total: 0, inputTotal: 0, outputTotal: 0, requests: 0 }); });
+        safeSaveState(); renderStatsAndSelectors(); renderKeysList(); renderQuotasAndIq(); showToast('تم تصفير العدادات', 'info');
+      });
+      document.getElementById('clearLessonsBtn').addEventListener('click', () => { state.learnedLessons = []; state.agentXp = 0; safeSaveState(); renderQuotasAndIq(); renderStatsAndSelectors(); });
+
+      // Full Studio Backup & Restore
+      document.getElementById('exportFullBackupBtn').addEventListener('click', () => {
+        const dump = { version: 4, exportedAt: new Date().toISOString(), keys: state.keys, projects: state.projects, activeProjectId: state.activeProjectId, memoryFacts: state.memoryFacts, learnedLessons: state.learnedLessons, agentXp: state.agentXp, github: state.github };
+        downloadFile('nexus-ai-full-backup.json', JSON.stringify(dump, null, 2), 'application/json');
+        showToast('تم تنزيل النسخة الاحتياطية الشاملة', 'success');
+      });
+      document.getElementById('restoreFullBackupInput').addEventListener('change', async e => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        try {
+          const data = JSON.parse(await f.text());
+          if (Array.isArray(data.keys)) state.keys = data.keys;
+          if (Array.isArray(data.projects) && data.projects.length) { state.projects = data.projects; state.activeProjectId = data.activeProjectId || data.projects[0].id; }
+          if (Array.isArray(data.memoryFacts)) state.memoryFacts = data.memoryFacts;
+          if (Array.isArray(data.learnedLessons)) state.learnedLessons = data.learnedLessons;
+          if (typeof data.agentXp === 'number') state.agentXp = data.agentXp;
+          if (data.github) Object.assign(state.github, data.github);
+          safeSaveState();
+          renderProjectsSidebar(); renderGithubUi(); renderStatsAndSelectors(); renderQuotasAndIq(); renderKeysList(); renderProjectFiles(); renderActiveCodeEditor(); renderTimeline(true);
+          showToast('تمت استعادة النسخة الاحتياطية بالكامل بنجاح', 'success');
+        } catch (err) { showToast('ملف النسخة الاحتياطية غير صالح', 'error'); }
+        e.target.value = '';
+      });
+
+      // Key File Importer
+      const dz = document.getElementById('keyDropzone'), fi = document.getElementById('anyKeyFileInput');
+      dz.addEventListener('click', () => fi.click());
+      dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dropzone-active'); });
+      dz.addEventListener('dragleave', () => dz.classList.remove('dropzone-active'));
+      dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('dropzone-active'); handleImportedFiles(e.dataTransfer.files); });
+      fi.addEventListener('change', e => { handleImportedFiles(e.target.files); fi.value = ''; });
+      document.getElementById('parsePastedKeysBtn').addEventListener('click', () => {
+        const txt = document.getElementById('rawKeyPasteArea').value.trim();
+        if (!txt) return showToast('الصق نصاً أولاً', 'warning');
+        const parsed = parseAnyFormatKeys(txt, 'نص ملصوق');
+        if (!parsed.length) return showToast('لم يُعثر على مفاتيح صالحة', 'warning');
+        state.stagedImportKeys = parsed; renderStagedImportKeys();
+      });
+      document.getElementById('parsedKeysList').addEventListener('change', e => {
+        const it = state.stagedImportKeys.find(x => x.tempId === e.target.dataset.tid);
+        if (!it) return;
+        if (e.target.classList.contains('staged-cb')) it.selected = e.target.checked;
+        if (e.target.classList.contains('staged-label')) it.label = e.target.value;
+        if (e.target.classList.contains('staged-model')) it.model = e.target.value;
+        if (e.target.classList.contains('staged-provider')) { it.provider = e.target.value; it.model = PROVIDERS[it.provider].defaultModel; renderStagedImportKeys(); }
+      });
+      document.getElementById('cancelParsedBtn').addEventListener('click', () => { state.stagedImportKeys = []; renderStagedImportKeys(); });
+      document.getElementById('confirmImportKeysBtn').addEventListener('click', () => {
+        const toAdd = state.stagedImportKeys.filter(x => x.selected);
+        if (!toAdd.length) return;
+        toAdd.forEach(item => { const k = { id: uid(), provider: item.provider, label: item.label, apiKey: item.apiKey, model: item.model, baseUrl: item.baseUrl || '', enabled: true, status: 'untested', lastError: '', lastLatency: null }; ensureKeyUsageStruct(k); state.keys.push(k); });
+        state.stagedImportKeys = []; safeSaveState(); renderStagedImportKeys(); renderStatsAndSelectors(); renderKeysList(); renderQuotasAndIq(); switchTab('keys');
+        showToast(`تمت إضافة ${toAdd.length} مفاتيح`, 'success');
+      });
+      document.getElementById('exportKeysJsonBtn').addEventListener('click', () => state.keys.length ? downloadFile('nexus-keys.json', JSON.stringify(state.keys, null, 2), 'application/json') : showToast('الخزنة فارغة', 'warning'));
+      document.getElementById('exportKeysEnvBtn').addEventListener('click', () => state.keys.length ? downloadFile('nexus-keys.env', state.keys.map((k, i) => `${k.provider.toUpperCase()}_API_KEY_${i + 1}=${k.apiKey}`).join('\n') + '\n') : showToast('الخزنة فارغة', 'warning'));
+
+      // Composer, Voice, Autopilot & Timeline Delegated Actions
+      document.getElementById('toggleAutopilotBtn').addEventListener('click', toggleAutopilot);
+      document.getElementById('wakeLockBtn').addEventListener('click', toggleWakeLock);
+      document.getElementById('voiceInputBtn').addEventListener('click', toggleVoiceInput);
+
+      const promptInput = document.getElementById('agentPromptInput');
+      promptInput.addEventListener('input', () => { promptInput.style.height = 'auto'; promptInput.style.height = Math.min(promptInput.scrollHeight, 144) + 'px'; });
+      promptInput.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); const t = promptInput.value.trim(); if (t) { promptInput.value = ''; promptInput.style.height = 'auto'; sendUserMessage(t); } }
+      });
+      document.getElementById('runAgentBtn').addEventListener('click', () => {
+        const t = promptInput.value.trim(); if (!t) return;
+        promptInput.value = ''; promptInput.style.height = 'auto'; sendUserMessage(t);
+      });
+      document.getElementById('addToQueueBtn').addEventListener('click', () => {
+        const t = promptInput.value.trim(); if (!t) return showToast('اكتب المهمة أولاً', 'warning');
+        state.taskQueue.push({ id: uid(), text: t }); promptInput.value = ''; promptInput.style.height = 'auto';
+        safeSaveState(); renderTaskQueue(); showToast('أُضيفت للطابور', 'success');
+      });
+      document.getElementById('clearQueueBtn').addEventListener('click', () => { state.taskQueue = []; safeSaveState(); renderTaskQueue(); });
+      document.getElementById('taskQueueItems').addEventListener('click', e => {
+        const b = e.target.closest('.remove-queue-btn'); if (!b) return;
+        state.taskQueue = state.taskQueue.filter(x => x.id !== b.dataset.qid); safeSaveState(); renderTaskQueue();
+      });
+      document.getElementById('clearAgentLogBtn').addEventListener('click', () => { getActiveProject().conversation = []; safeSaveState(); renderTimeline(false); });
+
+      document.getElementById('agentTimeline').addEventListener('click', e => {
+        const copySnip = e.target.closest('.copy-snippet-btn');
+        if (copySnip) { copyText(window.__codeBlocks[copySnip.dataset.cid] || ''); return; }
+
+        const copyAct = e.target.closest('.copy-action-file-btn');
+        if (copyAct) {
+          const m = getActiveProject().conversation.find(x => x.id === copyAct.dataset.msg);
+          const a = m?.actions?.[Number(copyAct.dataset.idx)];
+          if (a) copyText(a.content); return;
+        }
+        const openAct = e.target.closest('.open-generated-file-btn');
+        if (openAct) {
+          const m = getActiveProject().conversation.find(x => x.id === openAct.dataset.msg);
+          const a = m?.actions?.[Number(openAct.dataset.idx)];
+          if (a) { state.activeFileName = a.file; renderProjectFiles(); renderActiveCodeEditor(); const p = document.getElementById('workspacePanel'); p.classList.remove('hidden'); p.classList.add('flex'); }
+          return;
+        }
+        const undoAct = e.target.closest('.undo-action-file-btn');
+        if (undoAct) {
+          const proj = getActiveProject(), fn = undoAct.dataset.file;
+          if (proj.fileHistory[fn] !== undefined) {
+            const f = proj.files.find(x => x.name === fn);
+            if (f) f.content = proj.fileHistory[fn];
+            delete proj.fileHistory[fn];
+            safeSaveState(); renderActiveCodeEditor(); showToast(`تم التراجع عن تعديل ${fn}`, 'success');
+          }
+        }
+      });
+
+      // Workspace File Controls
+      document.getElementById('undoFileBtn').addEventListener('click', () => {
+        const proj = getActiveProject(), fn = state.activeFileName;
+        if (!fn || proj.fileHistory[fn] === undefined) return showToast('لا يوجد تعديل سابق للتراجع عنه', 'info');
+        const f = proj.files.find(x => x.name === fn);
+        if (f) f.content = proj.fileHistory[fn];
+        delete proj.fileHistory[fn];
+        safeSaveState(); renderActiveCodeEditor(); showToast(`تم التراجع عن آخر تعديل في ${fn}`, 'success');
+      });
+
+      document.getElementById('pushSingleFileGhBtn').addEventListener('click', async () => {
+        const proj = getActiveProject(), f = proj.files.find(x => x.name === state.activeFileName);
+        if (!proj.repoFullName) return showToast('اربط مستودع GitHub أولاً', 'warning');
+        if (!f) return showToast('لا يوجد ملف مفتوح', 'warning');
+        try { await ghPushFile(proj.repoFullName, f.name, f.content, `Update ${f.name}`, proj.branch || 'main'); showToast(`تم رفع ${f.name} إلى GitHub`, 'success'); }
+        catch (err) { showToast(err.message, 'error'); }
+      });
+
+      document.getElementById('exportProjectBtn').addEventListener('click', () => {
+        const proj = getActiveProject();
+        if (!proj.files.length) return showToast('لا توجد ملفات للتصدير', 'warning');
+        downloadFile(`${proj.name}.json`, JSON.stringify(proj, null, 2), 'application/json');
+      });
+
+      document.getElementById('projectFileList').addEventListener('click', e => {
+        const proj = getActiveProject();
+        const del = e.target.closest('.delete-file-btn');
+        if (del) {
+          e.stopPropagation();
+          proj.files = proj.files.filter(f => f.name !== del.dataset.file);
+          if (state.activeFileName === del.dataset.file) state.activeFileName = proj.files[0]?.name || null;
+          safeSaveState(); renderProjectFiles(); renderActiveCodeEditor(); return;
+        }
+        const item = e.target.closest('.project-file-item');
+        if (item) { state.activeFileName = item.dataset.file; renderProjectFiles(); renderActiveCodeEditor(); }
+      });
+
+      document.getElementById('codeEditorArea').addEventListener('input', e => {
+        const f = getActiveProject().files.find(x => x.name === state.activeFileName);
+        if (f) { f.content = e.target.value; safeSaveState(); }
+      });
+      document.getElementById('copyCodeBtn').addEventListener('click', () => { const c = document.getElementById('codeEditorArea').value; if (c) copyText(c); });
+      document.getElementById('downloadSingleFileBtn').addEventListener('click', () => {
+        const f = getActiveProject().files.find(x => x.name === state.activeFileName);
+        if (f) downloadFile(f.name.split('/').pop(), f.content);
+      });
+      document.getElementById('uploadProjectFileInput').addEventListener('change', e => {
+        const proj = getActiveProject();
+        Array.from(e.target.files || []).forEach(file => {
+          const r = new FileReader();
+          r.onload = () => {
+            const ex = proj.files.find(x => x.name === file.name);
+            if (ex) ex.content = String(r.result || ''); else proj.files.push({ name: file.name, content: String(r.result || '') });
+            state.activeFileName = file.name; safeSaveState(); renderProjectFiles(); renderActiveCodeEditor();
+          };
+          r.readAsText(file);
+        });
+        e.target.value = '';
+      });
+
+      const nfModal = document.getElementById('newFileModal');
+      const closeNf = () => { nfModal.classList.add('hidden'); nfModal.classList.remove('flex'); };
+      document.getElementById('newProjectFileBtn').addEventListener('click', () => { document.getElementById('newFileNameInput').value = ''; nfModal.classList.remove('hidden'); nfModal.classList.add('flex'); });
+      document.getElementById('closeNewFileModalBtn').addEventListener('click', closeNf);
+      document.getElementById('cancelNewFileBtn').addEventListener('click', closeNf);
+      document.getElementById('newFileForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const proj = getActiveProject(), name = document.getElementById('newFileNameInput').value.trim();
+        if (!name) return;
+        if (!proj.files.some(f => f.name === name)) proj.files.push({ name, content: '' });
+        state.activeFileName = name; safeSaveState(); closeNf(); renderProjectFiles(); renderActiveCodeEditor();
+      });
+    }
+
+    async function handleImportedFiles(fileList) {
+      let combined = [];
+      for (const file of Array.from(fileList || [])) combined = combined.concat(parseAnyFormatKeys(await file.text(), file.name));
+      if (!combined.length) return showToast('لم يُعثر على مفتاح داخل الملف', 'warning');
+      state.stagedImportKeys = combined; renderStagedImportKeys();
+    }
+
+    /* ==================== INIT ==================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      safeLoadState();
+      if (state.eyeComfort) { document.body.classList.add('eye-comfort'); document.getElementById('eyeComfortBadge').textContent = 'مفعّل'; }
+      document.getElementById('rotationStrategy').value = state.rotationStrategy;
+      initEventListeners();
+      renderProjectsSidebar();
+      renderGithubUi();
+      renderStatsAndSelectors();
+      renderQuotasAndIq();
+      renderTaskQueue();
+      renderKeysList();
+      renderProjectFiles();
+      renderActiveCodeEditor();
+      renderTimeline(false);
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
