@@ -1,8 +1,8 @@
 {
-  "id": "upd_v6_live_broadcast",
-  "version": "v6.0",
-  "message": "تفعيل نظام البث والمزامنة الحية من GitHub لجميع المستخدمين والوكيل الذكي + محركات Godot 4 وUnity وThree.js 3D وPython 3 وJava وC++20.",
+  "id": "upd_v7_diff_steering_questions",
+  "version": "v7.0",
+  "message": "تحديث v7: واجهة نظيفة بدون زحمة، عارض فروقات الكود بالأخضر (+) والأحمر (-) مع أرقام الأسطر، توجيه حي وإيقاف مؤقت أثناء العمل، انتقال ذكي لنفس نوع النموذج مع حفظ كامل الذاكرة، مراجعة شاملة للمشروع، وأسئلة تفاعلية بـ 4 خيارات + خيار خامس من عندك!",
   "apkUrl": "https://github.com/mstfytoo78-dev/nexus-ai-studio/actions",
   "author": "mstfytoo78-dev",
-  "date": "2026-12-26T10:15:00Z"
+  "date": "2026-12-26T10:33:00Z"
 }
