@@ -935,19 +935,87 @@
 
   <script>
     /* ==================== PROVIDERS ==================== */
-    /* Ordered strictly from Newest/Strongest flagship -> Lightest/Fastest */
+    /* Ordered strictly from Newest/Strongest flagship -> Lightest/Fastest (Late 2026) */
     const PROVIDERS = {
-      gemini: { name: 'Google Gemini', badge: 'bg-sky-500/15 text-sky-300 border-sky-500/35', models: ['gemini-2.5-pro', 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-2.0-flash-lite', 'gemini-1.5-pro', 'gemini-1.5-flash'], defaultModel: 'gemini-2.5-pro' },
-      openai: { name: 'OpenAI (ChatGPT)', badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35', models: ['o3', 'gpt-4.1', 'o4-mini', 'gpt-4o', 'gpt-4.1-mini', 'o3-mini', 'gpt-4o-mini', 'gpt-4.1-nano'], defaultModel: 'gpt-4.1' },
-      anthropic: { name: 'Anthropic Claude', badge: 'bg-amber-500/15 text-amber-300 border-amber-500/35', models: ['claude-opus-4-20250514', 'claude-sonnet-4-20250514', 'claude-3-7-sonnet-20250219', 'claude-3-5-sonnet-20241022', 'claude-3-5-haiku-20241022'], defaultModel: 'claude-sonnet-4-20250514' },
-      openrouter: { name: 'OpenRouter', badge: 'bg-purple-500/15 text-purple-300 border-purple-500/35', models: ['anthropic/claude-opus-4', 'anthropic/claude-sonnet-4', 'openai/o3', 'openai/gpt-4.1', 'google/gemini-2.5-pro', 'google/gemini-2.5-flash', 'deepseek/deepseek-r1:free', 'deepseek/deepseek-chat-v3-0324:free', 'qwen/qwen-2.5-coder-32b-instruct:free', 'meta-llama/llama-3.3-70b-instruct:free', 'mistralai/mistral-small-3.1-24b-instruct:free', 'openai/gpt-4o-mini'], defaultModel: 'google/gemini-2.5-pro' },
-      groq: { name: 'Groq', badge: 'bg-orange-500/15 text-orange-300 border-orange-500/35', models: ['meta-llama/llama-4-maverick-17b-128e-instruct', 'meta-llama/llama-4-scout-17b-16e-instruct', 'qwen-qwq-32b', 'deepseek-r1-distill-llama-70b', 'llama-3.3-70b-versatile', 'qwen-2.5-coder-32b', 'gemma2-9b-it', 'llama-3.1-8b-instant'], defaultModel: 'meta-llama/llama-4-maverick-17b-128e-instruct' },
-      deepseek: { name: 'DeepSeek', badge: 'bg-blue-500/15 text-blue-300 border-blue-500/35', models: ['deepseek-reasoner', 'deepseek-chat'], defaultModel: 'deepseek-reasoner' },
-      mistral: { name: 'Mistral AI', badge: 'bg-rose-500/15 text-rose-300 border-rose-500/35', models: ['mistral-large-latest', 'codestral-latest', 'pixtral-large-latest', 'mistral-medium-latest', 'mistral-small-latest', 'ministral-8b-latest', 'open-mistral-nemo'], defaultModel: 'mistral-large-latest' },
-      github_models: { name: 'GitHub Models', badge: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/35', models: ['o3-mini', 'gpt-4.1', 'gpt-4o', 'DeepSeek-R1', 'Llama-3.3-70B-Instruct', 'Mistral-large-2411', 'Phi-4', 'gpt-4o-mini'], defaultModel: 'gpt-4.1' },
-      xai: { name: 'xAI Grok', badge: 'bg-slate-500/20 text-slate-200 border-slate-500/40', models: ['grok-3', 'grok-3-mini', 'grok-2-latest'], defaultModel: 'grok-3' },
-      ollama: { name: 'Ollama', badge: 'bg-teal-500/15 text-teal-300 border-teal-500/35', models: ['deepseek-r1:70b', 'qwen2.5-coder:32b', 'llama3.3', 'deepseek-r1:14b', 'gemma3:12b', 'mistral'], defaultModel: 'deepseek-r1:70b' },
-      custom: { name: 'Custom HTTPS', badge: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/35', models: ['custom-model'], defaultModel: 'custom-model' }
+      gemini: {
+        name: 'Google Gemini',
+        badge: 'bg-sky-500/15 text-sky-300 border-sky-500/35',
+        models: [
+          'gemini-4-carbon',
+          'gemini-4-neon',
+          'gemini-helium',
+          'gemini-4-hydrogen',
+          'gemini-3.8-flash',
+          'gemini-3.6-flash',
+          'gemini-3.5-flash-lite',
+          'gemini-3.1-pro',
+          'gemini-3-pro',
+          'gemini-3-flash',
+          'gemini-2.5-pro',
+          'gemini-2.5-flash'
+        ],
+        defaultModel: 'gemini-4-neon'
+      },
+      openai: {
+        name: 'OpenAI (ChatGPT)',
+        badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
+        models: ['gpt-5.4', 'gpt-5.4-mini', 'gpt-5.2', 'gpt-5.2-codex', 'gpt-5-mini', 'o3', 'o4-mini', 'gpt-4.1', 'gpt-4o', 'gpt-4.1-mini', 'gpt-4o-mini', 'gpt-4.1-nano'],
+        defaultModel: 'gpt-5.2'
+      },
+      anthropic: {
+        name: 'Anthropic Claude',
+        badge: 'bg-amber-500/15 text-amber-300 border-amber-500/35',
+        models: ['claude-opus-4-20250514', 'claude-sonnet-4-20250514', 'claude-3-7-sonnet-20250219', 'claude-3-5-sonnet-20241022', 'claude-3-5-haiku-20241022'],
+        defaultModel: 'claude-sonnet-4-20250514'
+      },
+      openrouter: {
+        name: 'OpenRouter',
+        badge: 'bg-purple-500/15 text-purple-300 border-purple-500/35',
+        models: ['google/gemini-4-carbon', 'google/gemini-4-neon', 'google/gemini-helium', 'google/gemini-3.8-flash', 'openai/gpt-5.4', 'openai/gpt-5.2', 'anthropic/claude-opus-4', 'anthropic/claude-sonnet-4', 'deepseek/deepseek-r1:free', 'deepseek/deepseek-chat-v3-0324:free', 'qwen/qwen-2.5-coder-32b-instruct:free', 'meta-llama/llama-3.3-70b-instruct:free', 'mistralai/mistral-small-3.1-24b-instruct:free'],
+        defaultModel: 'google/gemini-4-neon'
+      },
+      groq: {
+        name: 'Groq',
+        badge: 'bg-orange-500/15 text-orange-300 border-orange-500/35',
+        models: ['meta-llama/llama-4-maverick-17b-128e-instruct', 'meta-llama/llama-4-scout-17b-16e-instruct', 'qwen-qwq-32b', 'deepseek-r1-distill-llama-70b', 'llama-3.3-70b-versatile', 'qwen-2.5-coder-32b', 'gemma2-9b-it', 'llama-3.1-8b-instant'],
+        defaultModel: 'meta-llama/llama-4-maverick-17b-128e-instruct'
+      },
+      deepseek: {
+        name: 'DeepSeek',
+        badge: 'bg-blue-500/15 text-blue-300 border-blue-500/35',
+        models: ['deepseek-reasoner', 'deepseek-chat'],
+        defaultModel: 'deepseek-reasoner'
+      },
+      mistral: {
+        name: 'Mistral AI',
+        badge: 'bg-rose-500/15 text-rose-300 border-rose-500/35',
+        models: ['mistral-large-latest', 'codestral-latest', 'pixtral-large-latest', 'mistral-medium-latest', 'mistral-small-latest', 'ministral-8b-latest', 'open-mistral-nemo'],
+        defaultModel: 'mistral-large-latest'
+      },
+      github_models: {
+        name: 'GitHub Models',
+        badge: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/35',
+        models: ['o3-mini', 'gpt-4.1', 'gpt-4o', 'DeepSeek-R1', 'Llama-3.3-70B-Instruct', 'Mistral-large-2411', 'Phi-4', 'gpt-4o-mini'],
+        defaultModel: 'gpt-4.1'
+      },
+      xai: {
+        name: 'xAI Grok',
+        badge: 'bg-slate-500/20 text-slate-200 border-slate-500/40',
+        models: ['grok-3', 'grok-3-mini', 'grok-2-latest'],
+        defaultModel: 'grok-3'
+      },
+      ollama: {
+        name: 'Ollama',
+        badge: 'bg-teal-500/15 text-teal-300 border-teal-500/35',
+        models: ['deepseek-r1:70b', 'qwen2.5-coder:32b', 'llama3.3', 'deepseek-r1:14b', 'gemma3:12b', 'mistral'],
+        defaultModel: 'deepseek-r1:70b'
+      },
+      custom: {
+        name: 'Custom HTTPS',
+        badge: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/35',
+        models: ['custom-model'],
+        defaultModel: 'custom-model'
+      }
     };
 
     const REASONING_MODES = {
@@ -1111,7 +1179,10 @@
       }
       const provObj = PROVIDERS[provider] || PROVIDERS.custom;
       const rawModel = String(raw.model || '').trim();
-      const model = (rawModel && rawModel !== 'undefined' && rawModel !== 'null') ? rawModel : provObj.defaultModel;
+      let model = (rawModel && rawModel !== 'undefined' && rawModel !== 'null') ? rawModel : provObj.defaultModel;
+      if (provider === 'gemini' && /^gemini-(1\.5|2\.0|2\.5)/i.test(model)) {
+        model = provObj.defaultModel;
+      }
       const k = {
         id: raw.id || uid(),
         provider,
@@ -1353,7 +1424,7 @@
     function detectProviderFromKeyAndName(keyStr, hintName = '') {
       const k = keyStr.trim();
       const h = (hintName || '').toLowerCase();
-      if (k.startsWith('AIza')) return 'gemini';
+      if (k.startsWith('AIza') || k.startsWith('AQ.')) return 'gemini';
       if (k.startsWith('sk-ant-')) return 'anthropic';
       if (k.startsWith('sk-or-')) return 'openrouter';
       if (k.startsWith('gsk_')) return 'groq';
@@ -2860,7 +2931,11 @@ complete clean code here
         }
         safeSaveState(); closeKeyModal(); renderStatsAndSelectors(); renderKeysList(); renderQuotasAndIq(); renderTimeline(false);
         showToast('تم حفظ المفتاح بنجاح', 'success');
-        if (kObj?.provider === 'openrouter') { await fetchOpenRouterLiveBalance(kObj); renderKeysList(); renderQuotasAndIq(); }
+        if (kObj) {
+          await fetchLiveProviderModels(kObj);
+          if (kObj.provider === 'openrouter') await fetchOpenRouterLiveBalance(kObj);
+          renderStatsAndSelectors(); renderKeysList(); renderQuotasAndIq();
+        }
       });
 
       document.getElementById('keysListContainer').addEventListener('click', async e => {
@@ -2888,25 +2963,53 @@ complete clean code here
         k.status = 'testing';
         k.lastError = '';
         renderKeysList();
-        const t0 = performance.now();
-        try {
-          const r = await invokeProviderAPI(k, [{ role: 'user', content: 'OK' }], { maxTokens: 10, temperature: 0 });
-          k.status = 'valid';
-          k.lastLatency = Math.round(performance.now() - t0);
-          k.lastError = '';
-          recordRealKeyUsage(k, r.usage);
-          await fetchOpenRouterLiveBalance(k);
-          await fetchLiveProviderModels(k);
-          showToast(`"${k.label}" يعمل • الموديل ${k.model} جاهز ✓ (${k.lastLatency}ms)`, 'success');
-          safeSaveState(); renderStatsAndSelectors(); renderKeysList(); renderQuotasAndIq();
-          return true;
-        } catch (err) {
-          k.status = err.status === 429 ? 'rate_limited' : 'error';
-          k.lastError = err.message;
-          showToast(`فشل فحص "${k.label}": ${err.message}`, 'error');
-          safeSaveState(); renderStatsAndSelectors(); renderKeysList(); renderQuotasAndIq();
-          return false;
+
+        // Step 1: Fetch ALL live available models from provider FIRST so newest models are always available
+        const liveList = await fetchLiveProviderModels(k);
+        const prov = PROVIDERS[k.provider] || PROVIDERS.custom;
+        const candidates = Array.from(new Set([k.model, ...liveList, ...prov.models])).filter(Boolean);
+
+        let lastErr = null;
+        let tried = 0;
+        for (const candModel of candidates) {
+          if (tried >= 5) break;
+          tried++;
+          const prevModel = k.model;
+          k.model = candModel;
+          const t0 = performance.now();
+          try {
+            const r = await invokeProviderAPI(k, [{ role: 'user', content: 'OK' }], { maxTokens: 12, temperature: 0 });
+            k.status = 'valid';
+            k.lastLatency = Math.round(performance.now() - t0);
+            k.lastError = '';
+            recordRealKeyUsage(k, r.usage);
+            await fetchOpenRouterLiveBalance(k);
+            const switchedNote = (prevModel && prevModel !== candModel) ? ` (تم التحديث تلقائياً إلى ${candModel})` : '';
+            showToast(`"${k.label}" يعمل • الموديل ${k.model} جاهز ✓${switchedNote} (${k.lastLatency}ms)`, 'success');
+            safeSaveState(); renderStatsAndSelectors(); renderKeysList(); renderQuotasAndIq();
+            return true;
+          } catch (err) {
+            lastErr = err;
+            const msg = String(err.message || '');
+            // If Google/provider suggests a replacement model in the error message, prioritize it next!
+            const sugMatch = msg.match(/models\/([a-zA-Z0-9._\-]+)/g);
+            if (sugMatch && sugMatch.length > 1) {
+              const suggested = sugMatch[1].replace(/^models\//, '');
+              if (suggested && !candidates.includes(suggested)) candidates.splice(tried, 0, suggested);
+            }
+            const isModelErr = err.status === 404 || err.status === 400 || /no longer available|not found|deprecated|does not exist|not supported|unknown model/i.test(msg);
+            if (!isModelErr) {
+              k.model = prevModel;
+              break;
+            }
+          }
         }
+
+        k.status = lastErr?.status === 429 ? 'rate_limited' : 'error';
+        k.lastError = lastErr ? lastErr.message : 'فشل الاتصال بالمفتاح';
+        showToast(`فشل فحص "${k.label}": ${k.lastError}`, 'error');
+        safeSaveState(); renderStatsAndSelectors(); renderKeysList(); renderQuotasAndIq();
+        return false;
       }
 
       document.getElementById('testAllKeysBtn').addEventListener('click', async () => {
