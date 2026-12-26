@@ -211,6 +211,11 @@
           </select>
         </div>
 
+        <button id="checkLiveUpdateBtn" class="relative p-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-slate-700 text-slate-200 flex items-center gap-1.5" title="فحص تحديثات GitHub الحية">
+          <i data-lucide="bell-ring" class="w-4 h-4 text-emerald-400"></i>
+          <span id="liveUpdateDot" class="hidden absolute -top-1 -right-1 w-3 h-3 rounded-full bg-emerald-400 ring-2 ring-obsidian-900 animate-pulse"></span>
+        </button>
+
         <button id="toggleWorkspaceDrawerBtn" class="px-3 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-slate-700 text-xs sm:text-sm text-slate-200 flex items-center gap-1.5" title="ملفات المشروع">
           <i data-lucide="folder-code" class="w-4 h-4 text-indigo-400"></i>
           <span class="hidden md:inline">الملفات</span>
@@ -223,6 +228,37 @@
         </button>
       </div>
     </header>
+
+    <!-- Global Live GitHub Update Banner (Reaches All Users & Agent) -->
+    <div id="globalUpdateBanner" class="hidden shrink-0 bg-gradient-to-l from-emerald-950/90 via-indigo-950/90 to-obsidian-900 border-b border-emerald-500/35 px-4 lg:px-6 py-2.5 z-20">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center shrink-0">
+            <i data-lucide="sparkles" class="w-4 h-4 text-emerald-300"></i>
+          </span>
+          <div class="min-w-0">
+            <p class="text-xs sm:text-sm font-bold text-emerald-200 truncate">
+              <span id="bannerUpdateTitle">تحديث جديد متاح من GitHub</span>
+              <span id="bannerUpdateVersion" class="mr-2 text-[11px] font-mono px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300"></span>
+            </p>
+            <p id="bannerUpdateMsg" class="text-xs text-slate-200 truncate"></p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button id="applyLiveUpdateBtn" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span>تزامن مع الوكيل</span>
+          </button>
+          <a id="openLatestApkLink" href="https://github.com/mstfytoo78-dev/nexus-ai-studio/actions" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-indigo-600/30 hover:bg-indigo-600/45 border border-indigo-400/40 text-indigo-100 text-xs font-semibold flex items-center gap-1.5">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>أحدث APK</span>
+          </a>
+          <button id="dismissUpdateBannerBtn" class="p-1.5 rounded-lg bg-obsidian-800/80 hover:bg-obsidian-700 text-slate-300" title="إغلاق الإشعار">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </div>
 
     <!-- Views Wrapper -->
     <main class="flex-1 flex flex-col min-h-0 overflow-hidden relative">
@@ -411,6 +447,60 @@
             </div>
 
             <div id="ghBuildsOutput" class="space-y-2"></div>
+          </div>
+
+          <!-- Live GitHub OTA Broadcast & Auto-Sync Card -->
+          <div class="glass-panel rounded-2xl p-5 space-y-4 border border-emerald-500/25">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h4 class="text-base font-bold text-slate-100 flex items-center gap-2">
+                  <i data-lucide="radio" class="w-5 h-5 text-emerald-400"></i>
+                  <span>بث التحديثات التلقائي للجميع وللوكيل (GitHub Live Sync)</span>
+                </h4>
+                <p class="text-xs sm:text-sm text-slate-400 mt-0.5">أي تحديث ترفعه على GitHub أو تبثه من هنا يصل تلقائياً لكل نسخة من البرنامج وللوكيل الذكي في المحادثة.</p>
+              </div>
+              <span id="liveUpdateStatusBadge" class="text-xs px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-semibold">الفحص التلقائي نشط</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div>
+                <label for="updateChannelRepoInput" class="block text-xs text-slate-400 mb-1">مستودع قناة التحديثات (owner/repo)</label>
+                <input id="updateChannelRepoInput" type="text" dir="ltr" value="mstfytoo78-dev/nexus-ai-studio" class="w-full bg-obsidian-950 border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-emerald-500" />
+              </div>
+              <div>
+                <label for="updateChannelBranchInput" class="block text-xs text-slate-400 mb-1">الفرع (Branch)</label>
+                <input id="updateChannelBranchInput" type="text" dir="ltr" value="main" class="w-full bg-obsidian-950 border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-emerald-500" />
+              </div>
+              <div class="flex items-end gap-2">
+                <label class="flex items-center gap-2 text-xs text-slate-200 bg-obsidian-950 border border-slate-700 rounded-xl px-3 py-2 cursor-pointer flex-1">
+                  <input id="autoCheckUpdatesToggle" type="checkbox" checked class="accent-emerald-500 w-4 h-4" />
+                  <span>فحص تلقائي</span>
+                </label>
+                <button id="saveCheckUpdateChannelBtn" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shrink-0">حفظ وفحص</button>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-800 space-y-3">
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <input id="broadcastVersionInput" type="text" dir="ltr" placeholder="رقم الإصدار (مثلاً v6.1)" class="bg-obsidian-950 border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-indigo-500" />
+                <input id="broadcastApkUrlInput" type="url" dir="ltr" placeholder="رابط APK مباشر (اختياري)" class="md:col-span-2 bg-obsidian-950 border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-indigo-500" />
+              </div>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input id="broadcastMessageInput" type="text" placeholder="اكتب رسالة التحديث التي ستصل للجميع داخل البرنامج والوكيل..." class="flex-1 bg-obsidian-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-indigo-500" />
+                <button id="broadcastUpdateBtn" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 shrink-0">
+                  <i data-lucide="send" class="w-4 h-4"></i>
+                  <span>بث التحديث للجميع</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-slate-800 space-y-2">
+              <div class="flex items-center justify-between text-xs text-slate-400">
+                <span class="font-semibold text-slate-300">سجل التحديثات الواردة من GitHub</span>
+                <span id="lastUpdateCheckLabel">لم يُفحص بعد</span>
+              </div>
+              <div id="receivedUpdatesList" class="space-y-2 max-h-48 overflow-y-auto"></div>
+            </div>
           </div>
 
           <!-- All Repositories List -->
@@ -1000,6 +1090,16 @@
         username: '',
         repos: []
       },
+      liveUpdate: {
+        repo: 'mstfytoo78-dev/nexus-ai-studio',
+        branch: 'main',
+        autoCheck: true,
+        seenId: '',
+        hasUnread: false,
+        lastCheckedAt: '',
+        latest: null,
+        history: []
+      },
       projects: [],
       activeProjectId: null,
       activeFileName: null,
@@ -1077,6 +1177,7 @@
           if (Array.isArray(p.learnedLessons)) state.learnedLessons = p.learnedLessons;
           if (Array.isArray(p.taskQueue)) state.taskQueue = p.taskQueue;
           if (p.github) Object.assign(state.github, p.github);
+          if (p.liveUpdate) Object.assign(state.liveUpdate, p.liveUpdate);
           if (Array.isArray(p.projects) && p.projects.length) {
             state.projects = p.projects;
             state.activeProjectId = p.activeProjectId || p.projects[0].id;
@@ -1103,6 +1204,16 @@
           learnedLessons: state.learnedLessons,
           taskQueue: state.taskQueue,
           github: { token: state.github.token, username: state.github.username, repos: state.github.repos.slice(0, 100) },
+          liveUpdate: {
+            repo: state.liveUpdate.repo,
+            branch: state.liveUpdate.branch,
+            autoCheck: state.liveUpdate.autoCheck,
+            seenId: state.liveUpdate.seenId,
+            hasUnread: state.liveUpdate.hasUnread,
+            lastCheckedAt: state.liveUpdate.lastCheckedAt,
+            latest: state.liveUpdate.latest,
+            history: (state.liveUpdate.history || []).slice(0, 20)
+          },
           projects: state.projects,
           activeProjectId: state.activeProjectId
         }));
@@ -1479,6 +1590,9 @@
       const ghBlock = state.github.token
         ? `\nGitHub Connected as @${state.github.username || 'user'}. Available repos: ${state.github.repos.slice(0, 20).map(r => r.full_name).join(', ') || 'none loaded'}. Active Project Linked Repo: ${proj.repoFullName || 'none'}.`
         : '\nGitHub: Not connected yet.';
+      const liveUpdBlock = state.liveUpdate.latest
+        ? `\nLatest Live GitHub Broadcast/Update (${state.liveUpdate.repo}): [${state.liveUpdate.latest.version || state.liveUpdate.latest.id.slice(0, 7)}] ${state.liveUpdate.latest.message} (${state.liveUpdate.latest.date || ''})`
+        : '';
       const filesBlock = proj.files.length
         ? '\nActive Project Workspace Files:\n' + proj.files.slice(0, 12).map(f => `--- FILE: ${f.name} ---\n${f.content.slice(0, 4500)}`).join('\n\n')
         : '\nActive Project Workspace Files: (empty).';
@@ -1500,7 +1614,8 @@ complete clean code here
      - Commit & push all workspace files to linked repo: <<<GITHUB:PUSH_ALL:commit message>>>
      - Fetch latest APK download links / Actions artifacts into chat: <<<GITHUB:GET_APK>>>
      - Inspect latest failed GitHub Actions build: <<<GITHUB:FIX_BUILD>>>
-- You can also write normal markdown fenced code blocks (\`\`\`lang ... \`\`\`) for copy-paste scripts.${memBlock}${lessonBlock}${ghBlock}${filesBlock}`;
+     - Broadcast a live update notification to all app users & agents via GitHub: <<<GITHUB:BROADCAST_UPDATE:update message>>>
+- You can also write normal markdown fenced code blocks (\`\`\`lang ... \`\`\`) for copy-paste scripts.${memBlock}${lessonBlock}${ghBlock}${liveUpdBlock}${filesBlock}`;
     }
 
     function parseAgentDirectives(rawText) {
@@ -1587,7 +1702,21 @@ complete clean code here
               await ghPushFile(proj.repoFullName, f.name, f.content, c.arg || 'Update by Nexus AI Agent', proj.branch || 'main');
               pushed++;
             }
-            msgObj.ghNotes.push(`تم رفع ${pushed} ملف إلى المستودع ${proj.repoFullName} بنجاح (Commit & Push).`);
+            await publishGithubUpdateFeed(proj.repoFullName, proj.branch || 'main', {
+              version: 'auto-' + new Date().toISOString().slice(5, 16).replace('T', ' '),
+              message: c.arg || `تم رفع ${pushed} ملف جديد إلى ${proj.repoFullName}`,
+              apkUrl: `https://github.com/${proj.repoFullName}/actions`
+            });
+            msgObj.ghNotes.push(`تم رفع ${pushed} ملف وبث إشعار التحديث للجميع على ${proj.repoFullName} بنجاح.`);
+          } else if (c.cmd === 'BROADCAST_UPDATE') {
+            const targetRepo = proj.repoFullName || state.liveUpdate.repo;
+            const targetBranch = proj.branch || state.liveUpdate.branch || 'main';
+            await publishGithubUpdateFeed(targetRepo, targetBranch, {
+              version: 'v' + new Date().toISOString().slice(2, 10).replace(/-/g, '.'),
+              message: c.arg || 'تحديث جديد متاح الآن على GitHub',
+              apkUrl: `https://github.com/${targetRepo}/actions`
+            });
+            msgObj.ghNotes.push(`تم بث إشعار التحديث لجميع المستخدمين والوكلاء عبر ${targetRepo}.`);
           } else if (c.cmd === 'GET_APK') {
             if (!proj.repoFullName) throw new Error('اربط مستودع GitHub أولاً لجلب رابط الـ APK.');
             const info = await ghFetchApkAndBuilds(proj.repoFullName);
@@ -2355,7 +2484,12 @@ complete clean code here
         try {
           let n = 0;
           for (const f of proj.files) { await ghPushFile(proj.repoFullName, f.name, f.content, 'Update from Nexus AI Studio', proj.branch || 'main'); n++; }
-          showToast(`تم رفع ${n} ملف إلى ${proj.repoFullName} بنجاح`, 'success');
+          await publishGithubUpdateFeed(proj.repoFullName, proj.branch || 'main', {
+            version: 'update-' + new Date().toISOString().slice(5, 16).replace('T', ' '),
+            message: `تم تحديث ${n} ملف في ${proj.repoFullName} من داخل Nexus AI Studio`,
+            apkUrl: `https://github.com/${proj.repoFullName}/actions`
+          });
+          showToast(`تم رفع ${n} ملف وبث التحديث للجميع على ${proj.repoFullName} بنجاح`, 'success');
         } catch (err) { showToast(`فشل الرفع: ${err.message}`, 'error'); }
       };
       document.getElementById('ghPushAllBtn').addEventListener('click', doPushAll);
@@ -2758,6 +2892,260 @@ complete clean code here
           appendRunnerLog(`[${ev.data.level || 'log'}] ${ev.data.text}`);
         }
       });
+
+      /* ==================== LIVE GITHUB UPDATE & BROADCAST EVENTS ==================== */
+      document.getElementById('checkLiveUpdateBtn').addEventListener('click', () => checkGithubLiveUpdates(true));
+      document.getElementById('dismissUpdateBannerBtn').addEventListener('click', () => {
+        document.getElementById('globalUpdateBanner').classList.add('hidden');
+      });
+      document.getElementById('applyLiveUpdateBtn').addEventListener('click', () => applyLatestUpdateToAgent());
+      document.getElementById('saveCheckUpdateChannelBtn').addEventListener('click', () => {
+        const repoVal = document.getElementById('updateChannelRepoInput').value.trim();
+        const branchVal = document.getElementById('updateChannelBranchInput').value.trim() || 'main';
+        const autoVal = document.getElementById('autoCheckUpdatesToggle').checked;
+        if (!repoVal || !repoVal.includes('/')) return showToast('أدخل اسم المستودع بصيغة owner/repo', 'warning');
+        state.liveUpdate.repo = repoVal;
+        state.liveUpdate.branch = branchVal;
+        state.liveUpdate.autoCheck = autoVal;
+        safeSaveState();
+        renderLiveUpdateUi();
+        startLiveUpdatePolling();
+        checkGithubLiveUpdates(true);
+      });
+      document.getElementById('broadcastUpdateBtn').addEventListener('click', async () => {
+        if (!state.github.token) return showToast('اربط مفتاح GitHub أولاً لتتمكن من بث التحديث للجميع', 'warning');
+        const msg = document.getElementById('broadcastMessageInput').value.trim();
+        if (!msg) return showToast('اكتب رسالة التحديث أولاً', 'warning');
+        const ver = document.getElementById('broadcastVersionInput').value.trim() || ('v' + new Date().toISOString().slice(2, 10).replace(/-/g, '.'));
+        const repo = state.liveUpdate.repo || getActiveProject().repoFullName;
+        const branch = state.liveUpdate.branch || 'main';
+        const apkUrl = document.getElementById('broadcastApkUrlInput').value.trim() || `https://github.com/${repo}/actions`;
+        const btn = document.getElementById('broadcastUpdateBtn');
+        btn.disabled = true;
+        try {
+          await publishGithubUpdateFeed(repo, branch, { version: ver, message: msg, apkUrl });
+          document.getElementById('broadcastMessageInput').value = '';
+          showToast('تم بث التحديث على GitHub! سيصل تلقائياً لجميع المستخدمين والوكلاء.', 'success');
+          await checkGithubLiveUpdates(false);
+        } catch (err) {
+          showToast(`فشل بث التحديث: ${err.message}`, 'error');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    }
+
+    /* ==================== LIVE GITHUB UPDATE & BROADCAST ENGINE ==================== */
+    let liveUpdateTimer = null;
+
+    async function publishGithubUpdateFeed(repoFullName, branch = 'main', info = {}) {
+      if (!state.github.token || !repoFullName) return;
+      const feedPayload = {
+        id: 'upd_' + Date.now(),
+        version: info.version || 'v6',
+        message: info.message || 'تحديث جديد متاح من GitHub',
+        apkUrl: info.apkUrl || `https://github.com/${repoFullName}/actions`,
+        author: state.github.username || 'Nexus Studio',
+        date: new Date().toISOString()
+      };
+      await ghPushFile(
+        repoFullName,
+        'www/update-feed.json',
+        JSON.stringify(feedPayload, null, 2),
+        `Broadcast update ${feedPayload.version}: ${feedPayload.message.slice(0, 60)}`,
+        branch
+      );
+      state.liveUpdate.seenId = feedPayload.id;
+      state.liveUpdate.latest = feedPayload;
+      if (!Array.isArray(state.liveUpdate.history)) state.liveUpdate.history = [];
+      state.liveUpdate.history.unshift(feedPayload);
+      state.liveUpdate.history = state.liveUpdate.history.slice(0, 20);
+      safeSaveState();
+      renderLiveUpdateUi();
+    }
+
+    async function checkGithubLiveUpdates(manual = false) {
+      const repo = (state.liveUpdate.repo || '').trim();
+      const branch = (state.liveUpdate.branch || 'main').trim();
+      if (!repo || !repo.includes('/')) return;
+
+      try {
+        let detected = null;
+
+        // 1. Check live broadcast feed JSON (public raw GitHub, CORS-enabled for all users)
+        try {
+          const feedRes = await fetch(`https://raw.githubusercontent.com/${repo}/${branch}/www/update-feed.json`, { cache: 'no-store' });
+          if (feedRes.ok) {
+            const feed = await feedRes.json();
+            if (feed && (feed.id || feed.message)) {
+              detected = {
+                id: String(feed.id || feed.date || feed.version),
+                version: feed.version || 'تحديث حي',
+                message: feed.message || 'تحديث جديد متاح من GitHub',
+                apkUrl: feed.apkUrl || `https://github.com/${repo}/actions`,
+                author: feed.author || repo.split('/')[0],
+                date: feed.date || new Date().toISOString(),
+                source: 'broadcast'
+              };
+            }
+          }
+        } catch (e) { /* Fallback to latest commit */ }
+
+        // 2. Also check latest commit on GitHub API (works for all users, authenticated or public)
+        const headers = { Accept: 'application/vnd.github+json' };
+        if (state.github.token) headers.Authorization = `Bearer ${state.github.token}`;
+        const commitRes = await fetch(`https://api.github.com/repos/${repo}/commits/${encodeURIComponent(branch)}`, { headers, cache: 'no-store' });
+        if (commitRes.ok) {
+          const cData = await commitRes.json();
+          const sha = (cData.sha || '').slice(0, 8);
+          const cDate = cData.commit?.committer?.date || '';
+          const cMsg = (cData.commit?.message || '').split('\n')[0];
+          const commitObj = {
+            id: cData.sha || sha,
+            version: sha ? `#${sha}` : 'commit',
+            message: cMsg || 'تحديث جديد على المستودع',
+            apkUrl: `https://github.com/${repo}/actions`,
+            author: cData.commit?.author?.name || repo.split('/')[0],
+            date: cDate,
+            source: 'commit'
+          };
+          if (!detected || (cDate && detected.date && new Date(cDate) > new Date(detected.date))) {
+            detected = commitObj;
+          }
+        }
+
+        state.liveUpdate.lastCheckedAt = new Date().toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' });
+
+        if (!detected) {
+          safeSaveState();
+          renderLiveUpdateUi();
+          if (manual) showToast('لا توجد تحديثات جديدة حالياً', 'info');
+          return;
+        }
+
+        const isNew = state.liveUpdate.seenId && state.liveUpdate.seenId !== detected.id;
+        const isFirstInit = !state.liveUpdate.seenId;
+
+        state.liveUpdate.latest = detected;
+        if (!Array.isArray(state.liveUpdate.history)) state.liveUpdate.history = [];
+        if (!state.liveUpdate.history.some(h => h.id === detected.id)) {
+          state.liveUpdate.history.unshift(detected);
+          state.liveUpdate.history = state.liveUpdate.history.slice(0, 20);
+        }
+
+        if (isNew || (isFirstInit && detected.source === 'broadcast')) {
+          state.liveUpdate.hasUnread = true;
+          showGlobalUpdateBanner(detected);
+          notifyAgentOfLiveUpdate(detected);
+          if (manual) showToast(`وصل تحديث جديد: ${detected.message}`, 'success');
+        } else {
+          if (isFirstInit) state.liveUpdate.seenId = detected.id;
+          if (manual) showToast(`أنت على أحدث إصدار (${detected.version})`, 'success');
+        }
+
+        safeSaveState();
+        renderLiveUpdateUi();
+      } catch (err) {
+        if (manual) showToast(`تعذر فحص التحديثات: ${err.message}`, 'warning');
+      }
+    }
+
+    function showGlobalUpdateBanner(upd) {
+      const banner = document.getElementById('globalUpdateBanner');
+      if (!banner || !upd) return;
+      document.getElementById('bannerUpdateTitle').textContent = 'تحديث جديد وصل من GitHub';
+      document.getElementById('bannerUpdateVersion').textContent = upd.version || '';
+      document.getElementById('bannerUpdateMsg').textContent = upd.message || '';
+      const apkLink = document.getElementById('openLatestApkLink');
+      if (apkLink) apkLink.href = upd.apkUrl || `https://github.com/${state.liveUpdate.repo}/actions`;
+      banner.classList.remove('hidden');
+    }
+
+    function notifyAgentOfLiveUpdate(upd) {
+      const proj = getActiveProject();
+      const marker = `[تحديث GitHub #${upd.id.slice(0, 10)}]`;
+      if (proj.conversation.some(m => (m.meta || '').includes(marker))) return;
+      const nowStr = new Date().toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' });
+      proj.conversation.push({
+        id: uid(),
+        role: 'assistant',
+        status: 'done',
+        time: nowStr,
+        meta: `تحديث حي من GitHub • ${marker}`,
+        content: `وصل تحديث جديد من مستودع **${state.liveUpdate.repo}** (${upd.version}):\n${upd.message}\nتمت مزامنة التحديث مع ذاكرة الوكيل بنجاح.`,
+        apkLinks: upd.apkUrl ? [{ title: `أحدث بناء / APK (${upd.version})`, url: upd.apkUrl, type: 'GitHub Update' }] : [],
+        ghNotes: [`قناة التحديثات: ${state.liveUpdate.repo}`],
+        selfHealNotes: [],
+        actions: [],
+        diffs: []
+      });
+      renderTimeline(true);
+    }
+
+    async function applyLatestUpdateToAgent() {
+      const upd = state.liveUpdate.latest;
+      if (!upd) return;
+      state.liveUpdate.seenId = upd.id;
+      state.liveUpdate.hasUnread = false;
+      document.getElementById('globalUpdateBanner').classList.add('hidden');
+      notifyAgentOfLiveUpdate(upd);
+      const proj = getActiveProject();
+      if (state.github.token && proj.repoFullName && proj.repoFullName.toLowerCase() === state.liveUpdate.repo.toLowerCase()) {
+        try {
+          const cnt = await ghPullRepoFiles(proj.repoFullName, proj.branch || state.liveUpdate.branch || 'main');
+          showToast(`تمت مزامنة التحديث وسحب ${cnt} ملف إلى الوكيل ومساحة العمل!`, 'success');
+        } catch (e) {
+          showToast('تمت مزامنة إشعار التحديث مع الوكيل بنجاح', 'success');
+        }
+      } else {
+        showToast('تمت مزامنة التحديث داخل المحادثة وذاكرة الوكيل!', 'success');
+      }
+      safeSaveState();
+      renderLiveUpdateUi();
+    }
+
+    function renderLiveUpdateUi() {
+      const dot = document.getElementById('liveUpdateDot');
+      if (dot) dot.classList.toggle('hidden', !state.liveUpdate.hasUnread);
+
+      const repoInp = document.getElementById('updateChannelRepoInput');
+      const brInp = document.getElementById('updateChannelBranchInput');
+      const autoTog = document.getElementById('autoCheckUpdatesToggle');
+      const badge = document.getElementById('liveUpdateStatusBadge');
+      const lastLbl = document.getElementById('lastUpdateCheckLabel');
+      const list = document.getElementById('receivedUpdatesList');
+
+      if (repoInp && document.activeElement !== repoInp) repoInp.value = state.liveUpdate.repo || 'mstfytoo78-dev/nexus-ai-studio';
+      if (brInp && document.activeElement !== brInp) brInp.value = state.liveUpdate.branch || 'main';
+      if (autoTog) autoTog.checked = !!state.liveUpdate.autoCheck;
+      if (badge) badge.textContent = state.liveUpdate.autoCheck ? 'الفحص التلقائي نشط' : 'الفحص التلقائي متوقف';
+      if (lastLbl) lastLbl.textContent = state.liveUpdate.lastCheckedAt ? `آخر فحص: ${state.liveUpdate.lastCheckedAt}` : 'لم يُفحص بعد';
+
+      if (list) {
+        const items = state.liveUpdate.history || [];
+        if (!items.length) {
+          list.innerHTML = '<p class="text-xs text-slate-500">لا توجد تحديثات مسجلة بعد. اضغط "حفظ وفحص" لجلب آخر تحديث من GitHub.</p>';
+        } else {
+          list.innerHTML = items.map(item => `
+            <div class="p-3 rounded-xl bg-obsidian-950 border border-slate-800 flex flex-wrap items-center justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">${escapeHtml(item.version || '')}</span>
+                  <span class="text-xs font-semibold text-slate-100 truncate">${escapeHtml(item.message || '')}</span>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1">${escapeHtml(item.author || '')} • ${escapeHtml((item.date || '').slice(0, 19).replace('T', ' '))}</p>
+              </div>
+              <a href="${escapeHtml(item.apkUrl || '#')}" target="_blank" rel="noopener noreferrer" class="text-xs px-2.5 py-1 rounded-lg bg-obsidian-800 hover:bg-obsidian-700 text-sky-300 shrink-0">فتح الرابط</a>
+            </div>
+          `).join('');
+        }
+      }
+    }
+
+    function startLiveUpdatePolling() {
+      if (liveUpdateTimer) { clearInterval(liveUpdateTimer); liveUpdateTimer = null; }
+      if (!state.liveUpdate.autoCheck) return;
+      liveUpdateTimer = setInterval(() => checkGithubLiveUpdates(false), 120000);
     }
 
     /* ==================== ENGINES TOOLKIT & LIVE RUNNER LOGIC ==================== */
@@ -3220,6 +3608,10 @@ jobs:
       renderProjectFiles();
       renderActiveCodeEditor();
       renderTimeline(false);
+      renderLiveUpdateUi();
+      if (state.liveUpdate.hasUnread && state.liveUpdate.latest) showGlobalUpdateBanner(state.liveUpdate.latest);
+      startLiveUpdatePolling();
+      if (state.liveUpdate.autoCheck) setTimeout(() => checkGithubLiveUpdates(false), 1800);
       lucide.createIcons();
     });
   </script>
