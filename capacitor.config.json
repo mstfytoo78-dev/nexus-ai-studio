@@ -1,0 +1,9 @@
+{
+  "appId": "com.nexusai.studio",
+  "appName": "Nexus AI Studio",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#090d14",
+    "allowMixedContent": false
+  }
+}
