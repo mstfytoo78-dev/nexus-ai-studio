@@ -1,8 +1,8 @@
 {
-  "id": "upd_v9_flagship_models_reasoning_modes",
-  "version": "v9.0",
-  "message": "تحديث v9: اختيار أحدث وأقوى موديل تلقائياً مع ترتيب كل الموديلات من الأقوى للأخف + جلب أحدث الموديلات مباشرة من المزود عند فحص المفتاح + محدد 5 مستويات للتفكير والدقة (سريع ← تفكير ← تفكير أعمق ← إكسترا ← ألترا) بجانب اسم المشروع!",
-  "apkUrl": "https://github.com/mstfytoo78-dev/nexus-ai-studio/actions",
+  "id": "upd_v10_gemini4_gpt5_autofallback",
+  "version": "v10.0",
+  "message": "تحديث v10: إضافة كافة أحدث نماذج Gemini 4 (gemini-4-carbon، gemini-4-neon، gemini-helium، gemini-4-hydrogen، gemini-3.8-flash) وGPT-5.4/5.2، دعم مفاتيح Google الجديدة (AQ.)، وحل نهائي لخطأ الموديلات القديمة عبر جلب الموديلات الحية والانتقال التلقائي لأحدث موديل يعمل!",
+  "apkUrl": "https://github.com/mstfytoo78-dev/nexus-ai-studio/releases/download/v10.0/Nexus-AI-Studio-v10.apk",
   "author": "mstfytoo78-dev",
-  "date": "2026-12-26T10:55:00Z"
+  "date": "2026-12-26T11:08:00Z"
 }
